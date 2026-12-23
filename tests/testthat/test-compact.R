@@ -59,6 +59,23 @@ test_that("Compact and collapse", {
 
 })
 
+test_that("Compact and collapse with single level (#122)", {
+  df_true = tibble(x = rep(TRUE, 10))
+  ft_true = df_true %>% crosstable() %>% as_flextable(compact = TRUE, collapse = TRUE)
+  expect_equal(ft_true$body$dataset$variable, "x")
+  expect_equal(ft_true$body$dataset$value, "10 (100%)")
+
+  df_false = tibble(x = rep(FALSE, 10))
+  ft_false = df_false %>% crosstable() %>% as_flextable(compact = TRUE, collapse = TRUE)
+  expect_equal(ft_false$body$dataset$variable, c("x", "FALSE"))
+  expect_equal(ft_false$body$dataset$value, c(NA, "10 (100%)"))
+
+  df_label = tibble(x = rep(TRUE, 10)) %>% apply_labels(x = "TRUE")
+  ft_label = df_label %>% crosstable() %>% as_flextable(compact = TRUE, collapse = TRUE)
+  expect_equal(ft_label$body$dataset$variable, "TRUE")
+  expect_equal(ft_label$body$dataset$value, "10 (100%)")
+})
+
 test_that("Compact method OK with as_flextable()", {
 
   ct = mtcars2 %>%

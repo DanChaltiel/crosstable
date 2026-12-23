@@ -63,10 +63,10 @@ ct_compact.data.frame = function(data, name_from, name_to="variable", ...,
 
   collapse_grp = NULL
   if(!is.null(collapse) && !isFALSE(collapse)){
-    #collapse the group if only 2 levels exactly, one being in `collapse`
+    #collapse the group if at most 2 levels, one being in `collapse`
     collapse_grp = data %>%
       filter(
-        n()==2,
+        n()<=2,
         sum(!!ensym(name_to) %in% collapse)==1,
         .by=all_of(id_from)
       ) %>%
@@ -87,7 +87,7 @@ ct_compact.data.frame = function(data, name_from, name_to="variable", ...,
       across(
         -any_of(c(id_from, name_to)),
         ~if_else(.data[[id_from]] %in% collapse_grp,
-                 .x[.data[[name_to]] %in% collapse] %0% NA, .x)
+                 .x[.data[[name_to]] %in% collapse & row_number()>1] %0% NA, .x)
       ),
       across(all_of(wrap_cols), ~if_else(row_number()==1, na.omit(.x)[1], NA)),
       .by=all_of(id_from)
