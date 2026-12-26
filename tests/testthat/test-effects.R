@@ -17,8 +17,13 @@ test_that("Effects: categorical variables", {
   expect_match(x$effect[1], "2.96 [0.94 to 17.27]", fixed=TRUE)
 
   e_args$effect_tabular = effect_risk_difference
-  x=crosstable(mtcars3, am, by=vs, effect=T, effect_args=e_args)
-  expect_match(x$effect[1], "-1.66 [-3.79 to 0.11]", fixed=TRUE)
+  dat = data.frame(
+    x = factor(rep(c("A", "B"), each=100)),
+    by = factor(rep(c("Yes", "No", "Yes", "No"), c(30, 70, 60, 40)),
+                levels=c("No", "Yes"))
+  )
+  x = crosstable(dat, x, by=by, effect=TRUE, effect_args=e_args)
+  expect_match(x$effect[1], "0.30 [0.16 to 0.42]", fixed=TRUE)
 })
 
 
@@ -79,7 +84,7 @@ test_that("Effects: missing variables", {
   x = crosstable(mtcars3, x, by=vs, effect=T) %>%
     expect_warning2(class="crosstable_effect_warning")
 
-  expect_match(attr(x, "object")$effect[1], "Odds ratio [95% Wald CI]", fixed=TRUE)
+  expect_match(attr(x, "object")$effect[1], "Odds ratio [95% profile likelihood CI]", fixed=TRUE)
   expect_match(attr(x, "object")$effect[1], "missing vs cyl4", fixed=TRUE)
 })
 

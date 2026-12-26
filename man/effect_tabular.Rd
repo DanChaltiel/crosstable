@@ -25,6 +25,10 @@ A list with five components: effect, ci, effect.name, effect.type, and conf_leve
 }
 \description{
 User can either use or extend these functions to configure effect calculation.
+The outcome is the second level of \code{by}, compared across levels of \code{x} against
+its first level. Risk differences use Newcombe-Wilson confidence intervals
+for independent proportions; odds ratios and relative risks use profile
+likelihood confidence intervals.
 }
 \section{Functions}{
 \itemize{

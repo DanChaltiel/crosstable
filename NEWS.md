@@ -6,6 +6,7 @@ Crosstables for descriptive analyses. See documentation at <https://danchaltiel.
 #### Bug fixes and improvements
 
 -   Keep labels when `NA` is mixed with "NA" (#118)
+-   Fix risk differences (previously log-odds ratios), now using Newcombe-Wilson confidence intervals. Correct the confidence interval labels for odds ratios and relative risks, respect `conf_level` for Student/Welch mean differences and Cox hazard ratios, and exclude missing observations from the analytical mean CI sample size. (#127)
 
 #### Minor breaking changes in labels
 

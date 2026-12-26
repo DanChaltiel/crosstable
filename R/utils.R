@@ -485,7 +485,7 @@ confint_numeric = function(object, level=0.95, B=0){
     boot.statistics = apply(boot.samples, 1, mean, na.rm=TRUE)
     se = sd(boot.statistics, na.rm=TRUE)
   } else {
-    se = sd(object, na.rm=TRUE)/sqrt(n)
+    se = sd(object, na.rm=TRUE)/sqrt(sum(!is.na(object)))
   }
   rtn = .mean+c(-1,1)*ua*se
   nm = format_fixed(c(a, 1-a)*100, 1)
