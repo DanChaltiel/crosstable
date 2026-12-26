@@ -2,24 +2,31 @@
 # Need help debugging build failures? Start at https://github.com/r-lib/actions#where-to-find-help
 on:
   workflow_dispatch:
-  workflow_run:
-    workflows: ["Bump dev version"]
-    types:
-      - completed
-
+  workflow_call:
+    inputs:
+      sha:
+        description: Commit published by the bump job
+        required: true
+        type: string
 
 name: pkgdown
 
+permissions:
+  contents: write
+
 jobs:
   pkgdown:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    # Only restrict concurrency for non-PR jobs
     concurrency:
-      group: pkgdown-${{ github.event_name != 'pull_request' || github.run_id }}
+      group: pkgdown-main
+      cancel-in-progress: false
     env:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.sha || github.sha }}
 
       - uses: r-lib/actions/setup-pandoc@v2
 
@@ -36,8 +43,19 @@ jobs:
         run: pkgdown::build_site_github_pages(new_process = FALSE, install = FALSE)
         shell: Rscript {0}
 
+      - name: Check that the site is still current
+        id: current
+        shell: bash
+        run: |
+          remote_sha=$(git ls-remote --exit-code origin refs/heads/main | cut -f1)
+          if [ "$(git rev-parse HEAD)" = "$remote_sha" ]; then
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Skipping deployment because main has advanced."
+          fi
+
       - name: Deploy to GitHub pages 🚀
-        if: github.event_name != 'pull_request'
+        if: steps.current.outputs.deploy == 'true'
         uses: JamesIves/github-pages-deploy-action@v4.4.1
         with:
           clean: false
