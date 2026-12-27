@@ -125,19 +125,15 @@ calc_effect_tabular = function(x, by, conf_level=0.95, type=c("OR", "RR", "RD"))
     mod_name = "glm-log"
     effect_type_glue = "Relative risk [{conf_level*100}% profile likelihood CI]"
   } else if(type=="RD"){
-    # Newcombe's interval combines the Wilson intervals of two independent risks.
     n = colSums(tab)
     if(n[1]==0 || sum(n>0)<2 || any(rowSums(tab)==0)) return(NULL)
     p = as.numeric(tab[2, ]) / n
-    valid = n>0
-    ci = confint_proportion(p[valid], n[valid], level=conf_level)
-    lower = upper = rep(NA_real_, length(n))
-    lower[valid] = ci$inf
-    upper[valid] = ci$sup
-
     effect = p[-1] - p[1]
-    ci_inf = effect - sqrt((p[-1]-lower[-1])^2 + (upper[1]-p[1])^2)
-    ci_sup = effect + sqrt((upper[-1]-p[-1])^2 + (p[1]-lower[1])^2)
+    ci = vapply(seq_along(n)[-1], function(i){
+      confint_newcombe(tab[, c(1, i), drop=FALSE], level=conf_level)
+    }, numeric(2))
+    ci_inf = ci[1, ]
+    ci_sup = ci[2, ]
     effect.type = glue("Risk difference [{conf_level*100}% Newcombe-Wilson CI]")
     reference = glue(", ref='{versus_by} vs {ref_by}'")
     effect.name = glue("{colnames(tab)[-1]} vs {ref_x}")

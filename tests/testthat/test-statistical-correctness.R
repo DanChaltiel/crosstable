@@ -1,3 +1,20 @@
+test_that("Newcombe-Wilson helper returns named confidence limits", {
+  tab = matrix(c(70, 30, 40, 60), nrow=2)
+  ci = confint_newcombe(tab)
+  expect_equal(unname(ci), c(0.1629217857, 0.4215623928), tolerance=1e-8)
+  expect_identical(names(ci), names(confint_numeric(1:5)))
+
+  ci80 = confint_newcombe(tab, level=0.8)
+  expect_equal(unname(ci80), c(0.2112544755, 0.3819693688), tolerance=1e-8)
+  expect_identical(names(ci80), names(confint_numeric(1:5, level=0.8)))
+  expect_equal(unname(confint_newcombe(tab[, 2:1])), -rev(unname(ci)))
+  expect_equal(unname(confint_newcombe(matrix(c(10, 0, 0, 10), nrow=2))),
+               c(0.6075093504, 1), tolerance=1e-8)
+
+  tab[, 2] = 0
+  expect_identical(unname(confint_newcombe(tab)), c(NA_real_, NA_real_))
+})
+
 test_that("Risk differences use independent proportions and Newcombe-Wilson CIs", {
   x = factor(rep(c("A", "B", "C"), each=100))
   by = factor(rep(c("Yes", "No", "Yes", "No", "Yes", "No"),
