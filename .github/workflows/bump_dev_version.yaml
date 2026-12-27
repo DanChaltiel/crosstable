@@ -25,9 +25,7 @@ jobs:
     permissions:
       contents: write
     outputs:
-      sha: ${{ steps.published.outputs.sha }}
-    env:
-      GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+      sha: ${{ steps.bump.outputs.sha }}
     steps:
       - name: Check out main
         uses: actions/checkout@v4
@@ -48,24 +46,12 @@ jobs:
           fi
 
       - name: Bump dev version
+        id: bump
         if: steps.current.outputs.bump == 'true'
-        uses: DanChaltiel/actions/bump-dev-version@v3
+        uses: DanChaltiel/actions/bump-dev-version@v4
         with:
-          create-tag: true
+          create-tag: 'true'
           update-readme: 'true'
-
-      - name: Record published commit
-        if: steps.current.outputs.bump == 'true'
-        id: published
-        shell: bash
-        run: |
-          sha=$(git rev-parse HEAD)
-          remote_sha=$(git ls-remote --exit-code origin refs/heads/main | cut -f1)
-          if [ "$sha" = "$remote_sha" ]; then
-            echo "sha=$sha" >> "$GITHUB_OUTPUT"
-          else
-            echo "::notice::Skipping site publication because main has advanced."
-          fi
 
   pkgdown:
     needs: update_version
