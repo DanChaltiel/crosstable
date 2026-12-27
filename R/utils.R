@@ -478,9 +478,9 @@ sd_date = function(x, date_unit=c("auto", "seconds", "minutes", "hours", "days",
 confint_numeric = function(object, level=0.95, B=0){
   a = (1-level)/2
   ua = qnorm(1-a)
-  n = length(object)
   .mean = mean(object, na.rm=TRUE)
   if(B>0){
+    n = length(object)
     boot.samples = matrix(sample(object, size = B * n, replace = TRUE), B, n)
     boot.statistics = apply(boot.samples, 1, mean, na.rm=TRUE)
     se = sd(boot.statistics, na.rm=TRUE)

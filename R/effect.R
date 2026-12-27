@@ -114,7 +114,17 @@ calc_effect_tabular = function(x, by, conf_level=0.95, type=c("OR", "RR", "RD"))
   versus_by = rownames(tab)[2] #length==2
   bynum = ifelse(by==ref_by, 0, 1)
 
-  if(type=="RD"){
+  if(type=="OR"){
+    mod = tryCatch2(glm(bynum ~ x, family=binomial(link="logit")))
+    ci = tryCatch2(exp(confint(mod, level=conf_level)))
+    mod_name = "glm-logit"
+    effect_type_glue = "Odds ratio [{conf_level*100}% profile likelihood CI]"
+  } else if(type=="RR"){
+    mod = tryCatch2(glm(bynum ~ x, family=binomial(link="log")))
+    ci = tryCatch2(exp(confint(mod, level=conf_level)))
+    mod_name = "glm-log"
+    effect_type_glue = "Relative risk [{conf_level*100}% profile likelihood CI]"
+  } else if(type=="RD"){
     # Newcombe's interval combines the Wilson intervals of two independent risks.
     n = colSums(tab)
     if(n[1]==0 || sum(n>0)<2 || any(rowSums(tab)==0)) return(NULL)
@@ -133,18 +143,6 @@ calc_effect_tabular = function(x, by, conf_level=0.95, type=c("OR", "RR", "RD"))
     effect.name = glue("{colnames(tab)[-1]} vs {ref_x}")
     summary = tibble(name=effect.name, effect, ci_inf=ci_inf, ci_sup=ci_sup)
     return(list(effect.type=effect.type, ref=reference, summary=summary))
-  }
-
-  if(type=="OR"){
-    mod = tryCatch2(glm(bynum ~ x, family=binomial(link="logit")))
-    ci = tryCatch2(exp(confint(mod, level=conf_level)))
-    mod_name = "glm-logit"
-    effect_type_glue = "Odds ratio [{conf_level*100}% profile likelihood CI]"
-  } else if(type=="RR"){
-    mod = tryCatch2(glm(bynum ~ x, family=binomial(link="log")))
-    ci = tryCatch2(exp(confint(mod, level=conf_level)))
-    mod_name = "glm-log"
-    effect_type_glue = "Relative risk [{conf_level*100}% profile likelihood CI]"
   }
 
   if (is.null(nrow(ci))) dim(ci) = c(1, length(ci))

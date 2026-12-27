@@ -3,16 +3,25 @@ test_that("Risk differences use independent proportions and Newcombe-Wilson CIs"
   by = factor(rep(c("Yes", "No", "Yes", "No", "Yes", "No"),
                   c(30, 70, 60, 40, 10, 90)), levels=c("No", "Yes"))
 
+  expect_effect_summary = function(result, effect, ci_inf, ci_sup){
+    expect_equal(unname(result$summary$effect), effect, tolerance=1e-8)
+    expect_equal(unname(result$summary$ci_inf), ci_inf, tolerance=1e-8)
+    expect_equal(unname(result$summary$ci_sup), ci_sup, tolerance=1e-8)
+  }
+
+  # Reference values from statsmodels.stats.proportion.confint_proportions_2indep
+  # with method="newcomb", compare="diff" and alpha=0.05 or 0.20.
   rd = effect_risk_difference(x, by)
-  expect_equal(unname(rd$summary$effect), c(0.3, -0.2))
-  expect_equal(unname(rd$summary$ci_inf[1]), 0.1629217857211363, tolerance=1e-8)
-  expect_equal(unname(rd$summary$ci_sup[1]), 0.4215623927796878, tolerance=1e-8)
+  expect_effect_summary(rd, c(0.3, -0.2),
+                        c(0.1629217857, -0.3057892906),
+                        c(0.4215623928, -0.0900020907))
   expect_match(rd$effect.type, "95% Newcombe-Wilson CI", fixed=TRUE)
 
   rd80 = effect_risk_difference(x, by, conf_level=0.8)
-  expect_equal(rd80$summary$effect, rd$summary$effect)
-  expect_true(all(rd80$summary$ci_inf > rd$summary$ci_inf))
-  expect_true(all(rd80$summary$ci_sup < rd$summary$ci_sup))
+  expect_effect_summary(rd80, c(0.3, -0.2),
+                        c(0.2112544755, -0.2694912976),
+                        c(0.3819693688, -0.1287620065))
+  expect_match(rd80$effect.type, "80% Newcombe-Wilson CI", fixed=TRUE)
   expect_equal(unname(effect_risk_difference(x, forcats::fct_rev(by))$summary$effect),
                unname(-rd$summary$effect))
   x_na = factor(c(as.character(x), "B", NA), levels=levels(x))
@@ -22,9 +31,7 @@ test_that("Risk differences use independent proportions and Newcombe-Wilson CIs"
   x = factor(rep(c("A", "B"), each=10))
   by = factor(rep(c("No", "Yes"), each=10), levels=c("No", "Yes"))
   rd = effect_risk_difference(x, by)
-  expect_equal(unname(rd$summary$effect), 1)
-  expect_equal(unname(rd$summary$ci_inf), 0.6075093504305242, tolerance=1e-8)
-  expect_equal(unname(rd$summary$ci_sup), 1)
+  expect_effect_summary(rd, 1, 0.6075093504, 1)
 })
 
 test_that("Mean differences respect the requested confidence level", {
