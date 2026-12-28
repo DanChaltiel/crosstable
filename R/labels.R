@@ -85,7 +85,12 @@ get_label = function(x, default=names(x), object=FALSE, recursive=FALSE, simplif
 #' @param value value of the label. If `x` is a list/data.frame, the labels will all be set recursively. If `value` is a function, it will be applied to the current labels of `x`.
 #' @param object if `x` is a list/data.frame, `object=TRUE` will force setting the labels of the object instead of the children
 #'
-#' @return An object of the same type as `x`, with labels
+#' @return An object of the same underlying type as `x`, with labels.
+#' @details For standard `difftime`, `glue`, `hms` and `integer64` vectors,
+#'   an internal `ct_labelled` class is appended to preserve labels during
+#'   row operations such as `dplyr::filter()` and `dplyr::arrange()`.
+#'   Labels may still be lost when combining vectors or changing their type.
+#'   Use [remove_labels()] to remove the label and this additional class.
 #'
 #' @author Dan Chaltiel
 #' @export
@@ -128,8 +133,31 @@ set_label = function(x, value, object=FALSE){
     return(x)
   }
   attr(x, "label") = value
-  return(x)
+  make_label_persistent(x)
 }
+
+
+# Only opt in classes whose slicing and type behavior have been tested.
+make_label_persistent = function(x) {
+  cl = attr(x, "class")
+  supported = list(
+    "difftime",
+    c("glue", "character"),
+    c("hms", "difftime"),
+    "integer64"
+  )
+  if (!isS4(x) && is.null(dim(x)) &&
+      any(vapply(supported, identical, logical(1), y = cl))) {
+    class(x) = c(cl, "ct_labelled")
+  }
+  x
+}
+
+
+# An identity proxy enables vctrs restoration without inheriting vctrs_vctr.
+#' @export
+#' @importFrom vctrs vec_proxy
+vec_proxy.ct_labelled = function(x, ...) x
 
 
 #' Copy the label from one variable to another
@@ -150,7 +178,8 @@ copy_label_from = function(x, from){
 #'
 #' @param x object to unlabel
 #'
-#' @return An object of the same type as `x`, with no labels
+#' @return An object of the same type as `x`, with no labels or the internal
+#'   `ct_labelled` class.
 #'
 #' @author Dan Chaltiel
 #' @export
@@ -169,7 +198,7 @@ remove_labels = function(x){
     return(x)
   }
   attr(x, "label") = NULL
-  class(x) = setdiff(class(x), c("labelled"))
+  class(x) = setdiff(class(x), c("labelled", "ct_labelled"))
   x
 }
 

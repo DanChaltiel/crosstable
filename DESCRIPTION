@@ -33,8 +33,10 @@ Imports:
     stringr (>= 1.4.0),
     tibble (>= 1.2),
     tidyr (>= 1.3.0),
-    utils
+    utils,
+    vctrs (>= 0.6.0)
 Suggests: 
+    bit64,
     callr (>= 2.0.0),
     covr,
     crayon,

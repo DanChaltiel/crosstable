@@ -5,6 +5,7 @@ Crosstables for descriptive analyses. See documentation at <https://danchaltiel.
 
 #### Bug fixes and improvements
 
+-   Preserve variable labels during row manipulation for standard `difftime`, `glue`, `hms` and `integer64` vectors using a lightweight internal class. Labels may still be lost when combining vectors. (#108)
 -   Keep labels when `NA` is mixed with "NA" (#118)
 -   Fix risk differences (previously log-odds ratios), now using Newcombe-Wilson confidence intervals. (#127)
 -   Respect `conf_level` for Student/Welch mean differences and Cox hazard ratios. (#127)

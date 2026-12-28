@@ -19,12 +19,19 @@ copy_label_from(x, from)
 \item{from}{the variable whose label must be copied}
 }
 \value{
-An object of the same type as \code{x}, with labels
+An object of the same underlying type as \code{x}, with labels.
 }
 \description{
 Set the "label" attribute of an object
 
 Copy the label from one variable to another
+}
+\details{
+For standard \code{difftime}, \code{glue}, \code{hms} and \code{integer64} vectors,
+an internal \code{ct_labelled} class is appended to preserve labels during
+row operations such as \code{dplyr::filter()} and \code{dplyr::arrange()}.
+Labels may still be lost when combining vectors or changing their type.
+Use \code{\link[=remove_labels]{remove_labels()}} to remove the label and this additional class.
 }
 \examples{
 library(dplyr)
