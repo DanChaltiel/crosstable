@@ -478,13 +478,14 @@ sd_date = function(x, date_unit=c("auto", "seconds", "minutes", "hours", "days",
 confint_numeric = function(object, level=0.95, B=0){
   a = (1-level)/2
   ua = qnorm(1-a)
-  n = length(object)
   .mean = mean(object, na.rm=TRUE)
   if(B>0){
+    n = length(object)
     boot.samples = matrix(sample(object, size = B * n, replace = TRUE), B, n)
     boot.statistics = apply(boot.samples, 1, mean, na.rm=TRUE)
     se = sd(boot.statistics, na.rm=TRUE)
   } else {
+    n = sum(!is.na(object))
     se = sd(object, na.rm=TRUE)/sqrt(n)
   }
   rtn = .mean+c(-1,1)*ua*se
@@ -527,6 +528,38 @@ confint_proportion = function(p, n,
     rtn = data.frame(inf=p-p1, sup=p+p1)
   }
   return(rtn)
+}
+
+
+
+#' Newcombe-Wilson confidence interval for the difference between two independent proportions
+#'
+#' @param object a 2-by-2 contingency table, with non-events and events in
+#'   rows, and the reference and comparison groups in columns, respectively
+#' @param level the confidence level required
+#' @return a named vector of lower and upper confidence limits for the
+#'   comparison proportion minus the reference proportion
+#' @source Newcombe (1998), Statistics in Medicine 17:873-890, method 10
+#' @keywords internal
+#' @noRd
+confint_newcombe = function(object, level=0.95){
+  stopifnot(is.matrix(object), all(dim(object)==c(2, 2)))
+  n = colSums(object)
+  if(any(n==0)){
+    rtn = c(NA_real_, NA_real_)
+  } else {
+    p = as.numeric(object[2, ]) / n
+    ci = confint_proportion(p, n, level=level)
+    effect = p[2] - p[1]
+    rtn = effect + c(
+      -sqrt((p[2]-ci$inf[2])^2 + (ci$sup[1]-p[1])^2),
+      sqrt((ci$sup[2]-p[2])^2 + (p[1]-ci$inf[1])^2)
+    )
+  }
+  a = (1-level)/2
+  nm = format_fixed(c(a, 1-a)*100, 1)
+  names(rtn) = paste(nm, "%")
+  rtn
 }
 
 

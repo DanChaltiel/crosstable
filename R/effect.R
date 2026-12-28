@@ -77,6 +77,10 @@ display_effect = function(effect, digits = 4){
 #' Effect measure for association between two categorical variables
 #'
 #' User can either use or extend these functions to configure effect calculation.
+#' The outcome is the second level of `by`, compared across levels of `x` against
+#' its first level. Risk differences use Newcombe-Wilson confidence intervals
+#' for independent proportions; odds ratios and relative risks use profile
+#' likelihood confidence intervals.
 #'
 #' @name effect_tabular
 #'
@@ -114,17 +118,27 @@ calc_effect_tabular = function(x, by, conf_level=0.95, type=c("OR", "RR", "RD"))
     mod = tryCatch2(glm(bynum ~ x, family=binomial(link="logit")))
     ci = tryCatch2(exp(confint(mod, level=conf_level)))
     mod_name = "glm-logit"
-    effect_type_glue = "Odds ratio [{conf_level*100}% Wald CI]"
+    effect_type_glue = "Odds ratio [{conf_level*100}% profile likelihood CI]"
   } else if(type=="RR"){
     mod = tryCatch2(glm(bynum ~ x, family=binomial(link="log")))
     ci = tryCatch2(exp(confint(mod, level=conf_level)))
     mod_name = "glm-log"
-    effect_type_glue = "Relative risk [{conf_level*100}% Wald CI]"
+    effect_type_glue = "Relative risk [{conf_level*100}% profile likelihood CI]"
   } else if(type=="RD"){
-    mod = glm(bynum ~ x, family=binomial(link="logit"))
-    ci = tryCatch2(confint(mod, level=conf_level))
-    mod_name = "glm-logit"
-    effect_type_glue = "Risk difference [{conf_level*100}% Wald CI]"
+    n = colSums(tab)
+    if(n[1]==0 || sum(n>0)<2 || any(rowSums(tab)==0)) return(NULL)
+    p = as.numeric(tab[2, ]) / n
+    effect = p[-1] - p[1]
+    ci = vapply(seq_along(n)[-1], function(i){
+      confint_newcombe(tab[, c(1, i), drop=FALSE], level=conf_level)
+    }, numeric(2))
+    ci_inf = ci[1, ]
+    ci_sup = ci[2, ]
+    effect.type = glue("Risk difference [{conf_level*100}% Newcombe-Wilson CI]")
+    reference = glue(", ref='{versus_by} vs {ref_by}'")
+    effect.name = glue("{colnames(tab)[-1]} vs {ref_x}")
+    summary = tibble(name=effect.name, effect, ci_inf=ci_inf, ci_sup=ci_sup)
+    return(list(effect.type=effect.type, ref=reference, summary=summary))
   }
 
   if (is.null(nrow(ci))) dim(ci) = c(1, length(ci))
@@ -138,8 +152,7 @@ calc_effect_tabular = function(x, by, conf_level=0.95, type=c("OR", "RR", "RD"))
     ci_sup = ci[nn, 2]
   }
   if(inherits(mod, "glm")){
-    if(type=="RD") effect = mod$coef[-1]
-    else           effect = exp(mod$coef)[-1]
+    effect = exp(mod$coef)[-1]
     effect = effect[nn]
   } else {
     effect = "error"
@@ -335,8 +348,8 @@ diff_mean_student = function(x, by, conf_level = 0.95) {
   }
   by = fct_rev(by) #because t.test messes up the reference
   test = switch(type,
-                t.unequalvar = t.test(x ~  by, var.equal = FALSE, conf_level = conf_level),
-                t.equalvar = t.test(x ~  by, var.equal = TRUE, conf_level = conf_level))
+                t.unequalvar = t.test(x ~  by, var.equal = FALSE, conf.level = conf_level),
+                t.equalvar = t.test(x ~  by, var.equal = TRUE, conf.level = conf_level))
   ci = unname(test$conf.int)
 
   summary = tibble(name=effect.name, effect, ci_inf=ci[1], ci_sup=ci[2])
@@ -368,7 +381,7 @@ effect_survival_coxph = function(x, by, conf_level = 0.95) {
   check_installed("survival", reason="for survival data to be described using `crosstable()`.")
 
   mod = tryCatch2(survival::coxph(x~by))
-  ci = suppressMessages(exp(confint(mod)))
+  ci = suppressMessages(exp(confint(mod, level=conf_level)))
   effect = exp(mod$coef)
   model_warn(mod, ci, type="coxph")
 
