@@ -86,7 +86,7 @@ get_label = function(x, default=names(x), object=FALSE, recursive=FALSE, simplif
 #' @param object if `x` is a list/data.frame, `object=TRUE` will force setting the labels of the object instead of the children
 #'
 #' @return An object of the same underlying type as `x`, with labels.
-#' @details For standard `difftime`, `glue`, `hms` and `integer64` vectors,
+#' @details For standard `difftime`, `glue` and `hms` vectors,
 #'   an internal `ct_labelled` class is appended to preserve labels during
 #'   row operations such as `dplyr::filter()` and `dplyr::arrange()`.
 #'   Labels may still be lost when combining vectors or changing their type.
@@ -97,7 +97,7 @@ get_label = function(x, default=names(x), object=FALSE, recursive=FALSE, simplif
 #' @importFrom checkmate assert_character
 #' @importFrom cli cli_abort
 #' @importFrom dplyr intersect
-#' @importFrom purrr map_chr
+#' @importFrom purrr map_chr map_lgl
 #' @importFrom rlang as_function is_formula is_function is_named
 #' @seealso [get_label()], [import_labels()], [remove_label()]
 #' @examples
@@ -139,15 +139,17 @@ set_label = function(x, value, object=FALSE){
 
 # Only opt in classes whose slicing and type behavior have been tested.
 make_label_persistent = function(x) {
-  cl = attr(x, "class")
   supported = list(
     "difftime",
     c("glue", "character"),
-    c("hms", "difftime"),
-    "integer64"
+    c("hms", "difftime")
   )
-  if (!isS4(x) && is.null(dim(x)) &&
-      any(vapply(supported, identical, logical(1), y = cl))) {
+
+  cl = class(x)
+  is_supported = any(map_lgl(supported, ~ identical(.x, cl)))
+  without_dimensions = is.null(dim(x))
+
+  if (is_supported && without_dimensions && !isS4(x)) {
     class(x) = c(cl, "ct_labelled")
   }
   x

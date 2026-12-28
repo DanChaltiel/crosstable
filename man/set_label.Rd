@@ -27,7 +27,7 @@ Set the "label" attribute of an object
 Copy the label from one variable to another
 }
 \details{
-For standard \code{difftime}, \code{glue}, \code{hms} and \code{integer64} vectors,
+For standard \code{difftime}, \code{glue} and \code{hms} vectors,
 an internal \code{ct_labelled} class is appended to preserve labels during
 row operations such as \code{dplyr::filter()} and \code{dplyr::arrange()}.
 Labels may still be lost when combining vectors or changing their type.
