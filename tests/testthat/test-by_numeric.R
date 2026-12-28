@@ -120,7 +120,7 @@ test_that("Function arguments work", {
   ft = as_flextable(x)
   x = as.data.frame(x)
   expect_snapshot(x, transform = normalize_str_snapshot)
-  expect_snapshot(ft)
+  expect_snapshot(ft, transform = normalize_str_snapshot)
 })
 
 test_that("Simple function snapshot", {
