@@ -10,7 +10,7 @@
 #' @importFrom cli cli_abort
 #' @importFrom dplyr full_join n_distinct
 #' @importFrom purrr map map_lgl reduce
-#' @importFrom tibble lst
+#' @importFrom rlang list2
 #' @export
 #'
 #' @examples
@@ -27,7 +27,7 @@
 #'   af(header_show_n=TRUE)
 ct_bind_cols = function(...){
 
-  ct_list = lst(...)
+  ct_list = list2(...)
 
   if(length(ct_list)>2){
     cli_abort("Cannot cbind more than 2 crosstables",
