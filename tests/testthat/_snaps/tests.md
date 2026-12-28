@@ -39,24 +39,24 @@
       15           0.2 (0/0)             1 (2/4)           1 (0/0)           1 (2/4)
       16   258 [120.1 ; 258]   400 [275.8 ; 472] 196 [140.8 ; 360] 304 [120.1 ; 472]
       17                95.1                <NA>              <NA>              <NA>
-                                                                                               effect
-      1  Difference in means (bootstrap CI), ref='straight'\nvshaped minus straight: 190 [120 to 261]
-      2  Difference in means (bootstrap CI), ref='straight'\nvshaped minus straight: 190 [120 to 261]
-      3  Difference in means (bootstrap CI), ref='straight'\nvshaped minus straight: 190 [120 to 261]
-      4  Difference in means (bootstrap CI), ref='straight'\nvshaped minus straight: 190 [120 to 261]
-      5       Difference in means (Welch CI), ref='straight'\nvshaped minus straight: 102 [63 to 141]
-      6       Difference in means (Welch CI), ref='straight'\nvshaped minus straight: 102 [63 to 141]
-      7       Difference in means (Welch CI), ref='straight'\nvshaped minus straight: 102 [63 to 141]
-      8       Difference in means (Welch CI), ref='straight'\nvshaped minus straight: 102 [63 to 141]
-      9      Odds ratio [95% Wald CI], ref='vshaped vs straight'\nmanual vs auto: 0.19 [0.02 to 1.11]
-      10     Odds ratio [95% Wald CI], ref='vshaped vs straight'\nmanual vs auto: 0.19 [0.02 to 1.11]
-      11     Odds ratio [95% Wald CI], ref='vshaped vs straight'\nmanual vs auto: 0.19 [0.02 to 1.11]
-      12                             Hazard ratio (Wald CI)\nvshaped vs straight: 0.11 [0.03 to 0.42]
-      13                             Hazard ratio (Wald CI)\nvshaped vs straight: 0.11 [0.03 to 0.42]
-      14                             Hazard ratio (Wald CI)\nvshaped vs straight: 0.11 [0.03 to 0.42]
-      15                             Hazard ratio (Wald CI)\nvshaped vs straight: 0.11 [0.03 to 0.42]
-      16                             Hazard ratio (Wald CI)\nvshaped vs straight: 0.11 [0.03 to 0.42]
-      17                             Hazard ratio (Wald CI)\nvshaped vs straight: 0.11 [0.03 to 0.42]
+                                                                                                         effect
+      1            Difference in means (bootstrap CI), ref='straight'\nvshaped minus straight: 190 [120 to 261]
+      2            Difference in means (bootstrap CI), ref='straight'\nvshaped minus straight: 190 [120 to 261]
+      3            Difference in means (bootstrap CI), ref='straight'\nvshaped minus straight: 190 [120 to 261]
+      4            Difference in means (bootstrap CI), ref='straight'\nvshaped minus straight: 190 [120 to 261]
+      5                 Difference in means (Welch CI), ref='straight'\nvshaped minus straight: 102 [63 to 141]
+      6                 Difference in means (Welch CI), ref='straight'\nvshaped minus straight: 102 [63 to 141]
+      7                 Difference in means (Welch CI), ref='straight'\nvshaped minus straight: 102 [63 to 141]
+      8                 Difference in means (Welch CI), ref='straight'\nvshaped minus straight: 102 [63 to 141]
+      9  Odds ratio [95% profile likelihood CI], ref='vshaped vs straight'\nmanual vs auto: 0.19 [0.02 to 1.11]
+      10 Odds ratio [95% profile likelihood CI], ref='vshaped vs straight'\nmanual vs auto: 0.19 [0.02 to 1.11]
+      11 Odds ratio [95% profile likelihood CI], ref='vshaped vs straight'\nmanual vs auto: 0.19 [0.02 to 1.11]
+      12                                       Hazard ratio (Wald CI)\nvshaped vs straight: 0.11 [0.03 to 0.42]
+      13                                       Hazard ratio (Wald CI)\nvshaped vs straight: 0.11 [0.03 to 0.42]
+      14                                       Hazard ratio (Wald CI)\nvshaped vs straight: 0.11 [0.03 to 0.42]
+      15                                       Hazard ratio (Wald CI)\nvshaped vs straight: 0.11 [0.03 to 0.42]
+      16                                       Hazard ratio (Wald CI)\nvshaped vs straight: 0.11 [0.03 to 0.42]
+      17                                       Hazard ratio (Wald CI)\nvshaped vs straight: 0.11 [0.03 to 0.42]
                                                            test
       1              p value: 0.0002 \n(Wilcoxon rank sum test)
       2              p value: 0.0002 \n(Wilcoxon rank sum test)
