@@ -36,6 +36,7 @@ jobs:
 
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
+          cache: always
           extra-packages: any::covr, any::xml2
           needs: coverage
 
