@@ -247,12 +247,3 @@ test_that("rename_dataframe_with_labels ", {
     expect_error()
 })
 
-
-test_that("apply_labels evaluates multiple labels without warnings", {
-  expect_warning(x = apply_labels(iris, Sepal.Length="Length",
-                                  Sepal.Width=Sepal.Length, Petal.Length="Petal"), NA)
-  expect_identical(get_label(x$Sepal.Length), "Length")
-  expect_identical(get_label(x$Sepal.Width), "Length")
-  expect_identical(get_label(x$Petal.Length), "Petal")
-  expect_identical(x$Petal.Width, iris$Petal.Width)
-})

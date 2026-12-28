@@ -265,7 +265,7 @@ clean_names_with_labels = function(df, except=NULL, .fun=getOption("crosstable_c
 #' @importFrom cli cli_warn
 #' @importFrom dplyr across cur_column everything mutate
 #' @importFrom rlang as_function check_dots_empty current_env
-#' @importFrom rlang eval_tidy quos
+#' @importFrom tibble lst
 #' @author Dan Chaltiel
 #' @export
 #'
@@ -283,15 +283,7 @@ apply_labels = function(.data, ..., fn, warn_missing=FALSE) {
     fn = as_function(fn)
     rtn = set_label(.data, value=fn)
   } else {
-    # Preserve sequential evaluation without tibble's partial logical recycling.
-    exprs = quos(..., .named=TRUE)
-    args = vector("list", length(exprs))
-    names(args) = names(exprs)
-    for (i in seq_along(exprs)) {
-      previous = args[seq_len(i - 1)]
-      previous = previous[!duplicated(names(previous), fromLast=TRUE)]
-      args[i] = list(eval_tidy(exprs[[i]], previous))
-    }
+    args = lst(...)
     unknowns = setdiff(names(args), names(.data))
     if (length(unknowns) && warn_missing) {
       cli_warn("Cannot find following column{?s} in `data`: {.var {unknowns}}",
