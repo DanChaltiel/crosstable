@@ -37,7 +37,10 @@ check_persistent_labels = function(x) {
   # These operations may drop labels, but must not change the underlying data.
   combined = dplyr::bind_rows(labelled_df, df)$x
   expect_identical(remove_labels(combined), dplyr::bind_rows(df, df)$x)
-  expect_identical(as.character(labelled), as.character(x))
+  # Compare conversions with the previous attribute-only labelling behavior.
+  ref = x
+  attr(ref, "label") = "A label"
+  expect_identical(as.character(labelled), as.character(ref))
 }
 
 test_that("difftime labels persist through row operations", {
