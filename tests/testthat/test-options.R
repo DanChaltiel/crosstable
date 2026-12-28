@@ -149,7 +149,7 @@ test_that("All options work", {
   expect_snapshot({
     ft_noopt
     ft_opt
-  })
+  }, transform = normalize_str_snapshot)
 
   # x = crosstable(mtcars3, c(cyl, carb, qsec_posix, surv), by=vs)
   # print(af(x))
