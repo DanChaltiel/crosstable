@@ -119,7 +119,7 @@ test_that("Function arguments work", {
                  total=T, showNA="always")
   ft = as_flextable(x)
   x = as.data.frame(x)
-  expect_snapshot(x)
+  expect_snapshot(x, transform = normalize_str_snapshot)
   expect_snapshot(ft)
 })
 

@@ -18,5 +18,5 @@ test_that("pivot", {
     pivot_crosstable(ct)
     pivot_crosstable(ct) %>% af(T) %>% {.$header$dataset}
     pivot_crosstable(ct) %>% af(by_header = "foobar")
-  })
+  }, transform = normalize_str_snapshot)
 })

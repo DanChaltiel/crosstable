@@ -122,7 +122,7 @@ test_that("All options work", {
   expect_snapshot({
     as.data.frame(ct_noopt)
     as.data.frame(ct_opt)
-  })
+  }, transform = normalize_str_snapshot)
 
 
   #as_flextable()

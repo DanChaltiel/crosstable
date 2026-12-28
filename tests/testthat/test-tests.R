@@ -118,7 +118,7 @@ test_that("Testing everything", {
     }
     ft = as_flextable(x)
   
-    expect_snapshot(as.data.frame(x))
+    expect_snapshot(as.data.frame(x), transform = normalize_str_snapshot)
     expect_snapshot(ft)
 })
 
