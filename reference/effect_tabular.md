@@ -1,7 +1,10 @@
 # Effect measure for association between two categorical variables
 
 User can either use or extend these functions to configure effect
-calculation.
+calculation. The outcome is the second level of `by`, compared across
+levels of `x` against its first level. Risk differences use
+Newcombe-Wilson confidence intervals for independent proportions; odds
+ratios and relative risks use profile likelihood confidence intervals.
 
 ## Usage
 
