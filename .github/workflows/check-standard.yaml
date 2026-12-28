@@ -65,3 +65,5 @@ jobs:
       - uses: r-lib/actions/check-r-package@v2
         with:
           upload-snapshots: true
+          args: ${{ matrix.mode == 'quick' && 'c("--no-manual", "--as-cran", "--ignore-vignettes")' || 'c("--no-manual", "--as-cran")' }}
+          build_args: ${{ matrix.mode == 'quick' && 'c("--no-manual", "--no-build-vignettes")' || '"--no-manual"' }}
