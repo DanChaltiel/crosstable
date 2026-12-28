@@ -5,6 +5,7 @@ on:
     branches: [main, master]
   pull_request:
     branches: [main, master]
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
   workflow_dispatch:
 
 name: R-CMD-check
@@ -28,18 +29,16 @@ jobs:
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
         r: [release, devel, oldrel-1]
-        event: ["${{ github.event_name }}"]
+        mode: ["${{ github.event_name == 'pull_request' && github.event.pull_request.draft && 'quick' || 'full' }}"]
         exclude:
           # Only Linux runs development and old-release versions of R.
           - {os: macos-latest, r: devel}
           - {os: macos-latest, r: oldrel-1}
           - {os: windows-latest, r: devel}
           - {os: windows-latest, r: oldrel-1}
-          # PRs only run Ubuntu / R-release.
-          - {event: pull_request, os: macos-latest}
-          - {event: pull_request, os: windows-latest}
-          - {event: pull_request, r: devel}
-          - {event: pull_request, r: oldrel-1}
+          # Draft PRs only run Windows / R-release.
+          - {mode: quick, os: macos-latest}
+          - {mode: quick, os: ubuntu-latest}
 
     env:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
