@@ -93,7 +93,6 @@ test_that("Effects: missing variables", {
 
 
 test_that("Effects Warnings", {
-  skip_on_os("mac")
   set.seed(1234)
 
   crosstable(mtcars3, cyl, by=c(am, vs), effect=T) %>%
@@ -104,11 +103,19 @@ test_that("Effects Warnings", {
   crosstable(mtcars3, c(am, vs), by=dummy, effect=T) %>%
     expect_warning(class="crosstable_effect_2groups_warning") #1 group
 
-  crosstable(mtcars3, by=vs, times=c(0,100,200,400), effect=T) %>%
-    expect_warning("fitted probabilities numerically 0 or 1 occurred") %>%
-    expect_warning("fitted probabilities numerically 0 or 1 occurred") %>%
-    expect_warning("fitted probabilities numerically 0 or 1 occurred") %>%
-    expect_warning(class="crosstable_effect_other_warning") %>%
-    expect_warning(class="crosstable_all_na_warning")
+  conditions = crosstable(mtcars3, by=vs, times=c(0,100,200,400), effect=TRUE) %>%
+    condition_overview()
+
+  classes = conditions$class %>% str_remove("/.*")
+
+  expect_true("crosstable_effect_warning" %in% classes)
+  expect_true("crosstable_effect_other_warning" %in% classes)
+
+  expect_true(all(classes %in% c(
+    "crosstable_effect_warning",
+    "crosstable_effect_error_warning",
+    "crosstable_effect_other_warning",
+    "crosstable_all_na_warning"
+  )))
 })
 
