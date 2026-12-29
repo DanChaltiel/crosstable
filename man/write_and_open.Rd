@@ -17,8 +17,8 @@ write_and_open(doc, docx.file, add_date = FALSE)
 Nothing, called for its side effects
 }
 \description{
-The document is written to a temporary file before replacing the target.
-An existing document is preserved if writing or replacement fails.
+Checks whether an existing target file is writable before generating the document, which is particularly useful when the file is already open in Word.
+Existing documents are preserved if writing fails.
 }
 \examples{
 library(officer)
