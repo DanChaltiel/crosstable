@@ -5,15 +5,16 @@
 
 <!-- badges: start -->
 
-[![Package-License](http://img.shields.io/badge/license-GPL--3-brightgreen.svg?style=flat)](http://www.gnu.org/licenses/gpl-3.0.html)
-[![Lifecycle: stable](https://img.shields.io/badge/lifecycle-stable-blue.svg)](https://lifecycle.r-lib.org/articles/stages.html)
 [![CRAN status](https://www.r-pkg.org/badges/version/crosstable)](https://CRAN.R-project.org/package=crosstable)
+[![Current Version](https://img.shields.io/github/r-package/v/DanChaltiel/crosstable/main?color=purple\&label=Dev)](https://github.com/DanChaltiel/crosstable/tree/main)
 [![CRAN Task View: ClinicalTrials](https://img.shields.io/badge/CRAN%20Task%20View-ClinicalTrials-blue.svg)](https://cran.r-project.org/view=ClinicalTrials)
 [![CRAN RStudio mirror downloads](https://cranlogs.r-pkg.org/badges/grand-total/crosstable?color=blue)](https://r-pkg.org/pkg/crosstable)
-[![Last Commit](https://img.shields.io/github/last-commit/DanChaltiel/crosstable)](https://github.com/DanChaltiel/crosstable)
-[![Codecov test coverage](https://codecov.io/gh/DanChaltiel/crosstable/graph/badge.svg)](https://app.codecov.io/gh/DanChaltiel/crosstable)
+[![GitHub stars](https://img.shields.io/github/stars/DanChaltiel/crosstable?style=flat&color=blue)](https://github.com/DanChaltiel/crosstable/stargazers)  
+[![CRAN checks](https://badges.cranchecks.info/worst/crosstable.svg)](https://cran.r-project.org/web/checks/check_results_crosstable.html)
 [![R-CMD-check](https://github.com/DanChaltiel/crosstable/actions/workflows/check-standard.yaml/badge.svg?branch=main)](https://github.com/DanChaltiel/crosstable/actions/workflows/check-standard.yaml)
-[![Current Version](https://img.shields.io/github/r-package/v/DanChaltiel/crosstable/main?color=purple\&label=Dev)](https://github.com/DanChaltiel/crosstable/tree/main)
+[![Codecov test coverage](https://codecov.io/gh/DanChaltiel/crosstable/graph/badge.svg)](https://app.codecov.io/gh/DanChaltiel/crosstable)
+[![Lifecycle: stable](https://img.shields.io/badge/lifecycle-stable-blue.svg)](https://lifecycle.r-lib.org/articles/stages.html)
+[![Package-License](http://img.shields.io/badge/license-GPL--3-brightgreen.svg?style=flat)](http://www.gnu.org/licenses/gpl-3.0.html)
 <!-- [![Dependencies](https://tinyverse.netlify.com/badge/crosstable)](https://cran.r-project.org/package=crosstable)  -->
 <!-- [![Build Status](https://travis-ci.org/DanChaltiel/crosstable.svg?branch=main)](https://travis-ci.org/DanChaltiel/crosstable) -->
 <!-- badges: end -->
