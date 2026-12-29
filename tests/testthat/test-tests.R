@@ -58,18 +58,18 @@ test_that("Statistical Tests", {
     #Pearson
     x=crosstable(mtcars3, mpg, by=disp, cor_method="pearson", test=T)
     expect_equal(x$test[1], "p value: <0.0001 \n(Pearson's product-moment correlation)")
-    #Kendall normal
+    #Kendall with ties
     x=crosstable(mtcars3, mpg, by=disp, cor_method="kendall", test=T)
-    expect_equal(x$test[1], "p value: <0.0001 \n(Kendall's rank correlation tau, normal approximation)")
-    #Kendall exact
+    expect_equal(x$test[1], "p value: <0.0001 \n(Kendall's rank correlation tau)")
+    #Kendall with a large sample
     x=crosstable(iris, Petal.Length, by=Sepal.Length, cor_method="kendall", test=T)
-    expect_equal(x$test[1], "p value: <0.0001 \n(Kendall's rank correlation tau, exact test)")
-    #Spearman normal
+    expect_equal(x$test[1], "p value: <0.0001 \n(Kendall's rank correlation tau)")
+    #Spearman with ties
     x=crosstable(mtcars3, mpg, by=disp, cor_method="spearman", test=T)
-    expect_equal(x$test[1], "p value: <0.0001 \n(Spearman's rank correlation rho, normal approximation)")
-    #Spearman exact
+    expect_equal(x$test[1], "p value: <0.0001 \n(Spearman's rank correlation rho)")
+    #Spearman without ties
     x=crosstable(dummy_data, x_exp, by=y, cor_method="spearman", test=T)
-    expect_equal(x$test[1], "p value: 0.1860 \n(Spearman's rank correlation rho, exact test)")
+    expect_equal(x$test[1], "p value: 0.1860 \n(Spearman's rank correlation rho)")
 
 
     ##SURVIVAL
@@ -79,6 +79,53 @@ test_that("Statistical Tests", {
     expect_equal(x$test[1], "p value: <0.0001 \n(Logrank test)")
 })
 
+
+
+test_that("Correlation tests agree with cor.test", {
+  x = 1:12
+  y = c(3, 1, 2, 5, 4, 8, 6, 12, 9, 7, 11, 10)
+  for(level in c(0.8, 0.95)){
+    expected = cor.test(x, y, conf.level=level)
+    actual = test_correlation_auto(x, y, "pearson", conf_level=level)
+    expect_equal(actual$conf.int, expected$conf.int)
+  }
+  for(method in c("kendall", "spearman")){
+    for(n in c(8, 60)){
+      xx = rep(x, length.out=n)
+      yy = rep(y, length.out=n)
+      expected = suppressWarnings(cor.test(xx, yy, method=method))
+      actual = test_correlation_auto(xx, yy, method)
+      expect_equal(actual$estimate, expected$estimate)
+      expect_equal(actual$p.value, expected$p.value)
+      expect_equal(actual$method, expected$method)
+    }
+  }
+})
+
+
+test_that("Correlation display respects confidence levels and test options", {
+  x = 1:12
+  y = c(3, 1, 2, 5, 4, 8, 6, 12, 9, 7, 11, 10)
+  args = crosstable_test_args(
+    test_correlation=function(x, by, method){
+      test_correlation_auto(x, by, method, conf_level=0.8)
+    }, plim=2, show_method=FALSE
+  )
+  expected = cor.test(x, y, conf.level=0.8)
+  result = summarize_numeric_numeric(x, y, "pearson", 3, TRUE, args)
+  ci = round(expected$conf.int, 3)
+  r = round(expected$estimate, 3)
+  expect_equal(result$value, as.character(glue::glue("{r} \n80%CI [{ci[1]};{ci[2]}]")))
+  expect_equal(result$test, display_test(expected, digits=2, method=FALSE))
+
+  args$test_correlation = function(x, by, method){
+    ct = cor.test(x, by, method=method)
+    attr(ct$conf.int, "conf.level") = NULL
+    ct
+  }
+  result = summarize_numeric_numeric(x, y, "pearson", 3, FALSE, args)
+  expect_match(result$value, "\nCI [", fixed=TRUE)
+})
 
 
 test_that("Linear contrasts test)", {

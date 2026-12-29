@@ -5,7 +5,7 @@
 #'
 #' @param test_summarize a function of two arguments (continuous variable and grouping variable), used to compare continuous variable. Must return a list of two components: `p.value` and `method`. See [`test_summarize_auto`] or [`test_summarize_linear_contrasts`] for some examples of such functions.
 #' @param test_tabular a function of two arguments (two categorical variables), used to test association between two categorical variables.  Must return a list of two components: `p.value` and `method`. See [`test_tabular_auto`] for example.
-#' @param test_correlation a function of three arguments (two continuous variables plus the correlation method), used to test association between two continuous variables.  Like `cor.test`, it must return a list of at least `estimate`, `p.value`, and `method`, with also `conf.int` optionally. See [`test_correlation_auto`] for example.
+#' @param test_correlation a function of three arguments (two continuous variables plus the correlation method), used to test association between two continuous variables.  Like `cor.test`, it must return a list of at least `estimate`, `p.value`, and `method`, with also `conf.int` optionally (with a `conf.level` attribute if known). See [`test_correlation_auto`] for example.
 #' @param test_survival a function of one argument (the formula `surv~by`), used to compare survival estimations. Must return a list of two components: `p.value` and `method`. See [`test_survival_logrank`] for example.
 #' @param test_display function used to display the test result. See [`display_test`].
 #' @param plim number of digits for the p value.
@@ -178,31 +178,21 @@ test_summarize_auto = function(x, g) {
 #' @param x vector
 #' @param by another vector
 #' @param method "pearson", "kendall", or "spearman"
+#' @param conf_level confidence level for Pearson's correlation interval.
 #'
 #' @return the correlation test with appropriate method
 #' @author Dan Chaltiel, David Hajage
 #' @export
 #' @importFrom stats cor.test
 #' @importFrom stringr str_detect
-test_correlation_auto = function(x, by, method) {
-  exact=TRUE
-  ct = withCallingHandlers(
-    tryCatch(cor.test(x, by, method = method)),
+test_correlation_auto = function(x, by, method, conf_level=0.95) {
+  withCallingHandlers(
+    cor.test(x, by, method=method, conf.level=conf_level),
     warning=function(m) {
       if(str_detect(conditionMessage(m), "exact p-value"))
-        exact<<-FALSE
-      invokeRestart("muffleWarning")
+        invokeRestart("muffleWarning")
     }
   )
-
-  if(method %in% c("kendall", "spearman")){
-    if(!exact){
-      ct$method = paste0(ct$method, ", normal approximation")
-    } else {
-      ct$method = paste0(ct$method, ", exact test")
-    }
-  }
-  ct
 }
 
 
