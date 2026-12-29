@@ -1,6 +1,6 @@
 Package: crosstable
 Title: Crosstables for Descriptive Analyses
-Version: 0.9.0.9021
+Version: 0.9.0.9022
 Authors@R: 
     c(person(given = "Dan",
              family = "Chaltiel",
