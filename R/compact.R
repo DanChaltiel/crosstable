@@ -30,7 +30,7 @@ ct_compact = function(data, ...){
 #' @export
 #' @importFrom checkmate assert_scalar
 #' @importFrom cli cli_abort
-#' @importFrom dplyr across all_of any_of arrange bind_rows distinct everything filter if_else lag mutate n pull row_number select summarise
+#' @importFrom dplyr across all_of any_of arrange bind_rows distinct everything filter if_else lag mutate n pull row_number select summarise sym
 #' @importFrom flextable align bold border
 #' @importFrom officer fp_border
 #' @importFrom rlang set_names
@@ -63,15 +63,18 @@ ct_compact.data.frame = function(data, name_from, name_to="variable", ...,
   }
 
   data = data %>% mutate(across(all_of(name_to), as.character))
+  id_sym = sym(id_from)
+  from_sym = sym(name_from)
+  to_sym = sym(name_to)
   id_levels = unique(data[[id_from]])
   collapse_grp = NULL
   if(!is.null(collapse) && !isFALSE(collapse)){
     groups = data %>%
       summarise(
         n_rows = n(),
-        n_matches = sum(.data[[name_to]] %in% .env$collapse),
-        has_extra_row = any(is.na(.data[[name_to]]) |
-                            .data[[name_to]] %in% c("NA", "Total")),
+        n_matches = sum(!!to_sym %in% .env$collapse),
+        has_extra_row = any(is.na(!!to_sym) |
+                            !!to_sym %in% c("NA", "Total")),
         .by=all_of(id_from)
       )
     ambiguous = groups[[id_from]][groups$n_matches > 1]
@@ -87,23 +90,23 @@ ct_compact.data.frame = function(data, name_from, name_to="variable", ...,
 
   # Select collapsed rows before inserting headers to avoid matching labels.
   collapsed = data %>%
-    filter(.data[[id_from]] %in% collapse_grp) %>%
+    filter(!!id_sym %in% .env$collapse_grp) %>%
     mutate(across(all_of(wrap_cols), ~na.omit(.x)[1]), .by=all_of(id_from)) %>%
-    filter(.data[[name_to]] %in% .env$collapse) %>%
-    mutate(!!name_to := as.character(.data[[name_from]]))
+    filter(!!to_sym %in% .env$collapse) %>%
+    mutate(!!name_to := as.character(!!from_sym))
 
-  data = data %>% filter(!.data[[id_from]] %in% collapse_grp)
+  data = data %>% filter(!(!!id_sym %in% .env$collapse_grp))
   rtn = data %>%
     distinct(across(all_of(c(set_names(id_from, id_from),
                              set_names(name_from, name_to))))) %>%
     bind_rows(data, .id="added") %>%
-    arrange(factor(.data[[id_from]], levels=id_levels), .data$added) %>%
+    arrange(factor(!!id_sym, levels=.env$id_levels), added) %>%
     mutate(
       across(all_of(wrap_cols), ~if_else(row_number()==1, na.omit(.x)[1], NA)),
       .by=all_of(id_from)
     ) %>%
     bind_rows(collapsed) %>%
-    arrange(factor(.data[[id_from]], levels=id_levels))
+    arrange(factor(!!id_sym, levels=.env$id_levels))
   title_rows = which(replace_na(rtn[[id_from]] != lag(rtn[[id_from]]), TRUE))
   rtn = rtn %>% select(any_of(c(id_from, name_to)), everything(), -any_of(remove_cols))
   rownames(rtn) = NULL #resets row numbers
