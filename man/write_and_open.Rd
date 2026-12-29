@@ -17,7 +17,8 @@ write_and_open(doc, docx.file, add_date = FALSE)
 Nothing, called for its side effects
 }
 \description{
-As it tests if the file is writable, this function also prevents \code{officer:::print.rdocx()} to abort the RStudio session.
+The document is written to a temporary file before replacing the target.
+An existing document is preserved if writing or replacement fails.
 }
 \examples{
 library(officer)
