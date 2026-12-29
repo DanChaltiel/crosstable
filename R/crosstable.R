@@ -2,7 +2,7 @@
 #' @importFrom utils globalVariables
 utils::globalVariables(c(".", "x", "y", "n", "where", "ct", "col_keys",
                          "p_col", ".col_1", ".col_2", "value",
-                         ".data", ".env", "n_rows", "n_matches", "has_extra_row", "added"))
+                         ".data", ".env", "n_rows", "n_matches", "has_extra_row"))
 
 crosstable_caller = rlang::env()
 
