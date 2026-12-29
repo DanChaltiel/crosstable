@@ -24,7 +24,7 @@ ct_compact = function(data, ...){
 #' @param na_values Values in `name_to` that are treated as missing and prevent collapsing a group. Defaults to `NA` for data.frames; crosstables use `NA` and `"NA"`.
 #' @param keep_id whether to keep `id_from` in the output.
 #' @param wrap_cols name of the columns to wrap
-#' @param rtn_flextable whether to return a formatted [flextable::flextable()] object or a simple `data.frame`
+#' @param rtn_flextable Deprecated. Whether to return a formatted [flextable::flextable()] object or a simple `data.frame`
 #' @rdname ct_compact
 #'
 #' @author Dan Chaltiel
@@ -33,6 +33,7 @@ ct_compact = function(data, ...){
 #' @importFrom cli cli_abort
 #' @importFrom dplyr across all_of any_of arrange bind_rows distinct everything filter if_else lag mutate n pull row_number select summarise
 #' @importFrom flextable align bold border
+#' @importFrom lifecycle deprecated
 #' @importFrom officer fp_border
 #' @importFrom stats na.omit
 #' @importFrom tidyr replace_na
@@ -50,7 +51,7 @@ ct_compact = function(data, ...){
 ct_compact.data.frame = function(data, name_from, name_to="variable", ...,
                                  id_from=name_from, keep_id=TRUE,
                                  collapse=NULL,
-                                 wrap_cols=NULL, rtn_flextable=FALSE, na_values=NA){
+                                 wrap_cols=NULL, rtn_flextable=deprecated(), na_values=NA){
   assert_scalar(name_from)
   assert_scalar(name_to)
   assert_scalar(id_from)
@@ -63,7 +64,6 @@ ct_compact.data.frame = function(data, name_from, name_to="variable", ...,
   }
 
   data[[name_to]] = as.character(data[[name_to]])
-  id_levels = unique(data[[id_from]])
   collapse_grp = NULL
   if(!is.null(collapse) && !isFALSE(collapse)){
     groups = data %>%
@@ -86,9 +86,11 @@ ct_compact.data.frame = function(data, name_from, name_to="variable", ...,
       pull(all_of(id_from))
   }
 
+  id_levels = unique(data[[id_from]])
   rtn = data %>%
     # Create and insert header rows
-    distinct(across(all_of(id_from)), !!name_to := as.character(.data[[name_from]])) %>%
+    distinct(across(all_of(id_from)), 
+             !!name_to := as.character(.data[[name_from]])) %>%
     bind_rows(data, .id="added") %>%
     arrange(factor(.data[[id_from]], levels=.env$id_levels), added) %>%
     # Preserve wrapped values before removing rows
@@ -105,28 +107,20 @@ ct_compact.data.frame = function(data, name_from, name_to="variable", ...,
       !!name_to := if_else(.data[[id_from]] %in% .env$collapse_grp,
                            as.character(.data[[name_from]]), .data[[name_to]])
     )
-  title_rows = which(replace_na(rtn[[id_from]] != lag(rtn[[id_from]]), TRUE))
-  rtn = rtn %>% select(any_of(c(id_from, name_to)), everything(), -any_of(remove_cols))
+  rtn = rtn %>% 
+    select(any_of(c(id_from, name_to)), everything(), -any_of(remove_cols))
   rownames(rtn) = NULL #resets row numbers
 
-  # if(TRUE){
-  #   x = sort(c(seq(nrow(data)), which(id))) #duplicate rows
-  #   nf = sym(name_from)
-  #   nt = sym(name_to)
-  #   rtn2 = data[x,] %>%
-  #     mutate(
-  #       across(everything(), as.character),
-  #       gp = row_number()==1 | !!ifr!=lag(!!ifr),
-  #       !!nt:=ifelse(.data$gp, !!nf, !!nt),
-  #       across(any_of(wrap_cols), ~ifelse(.data$gp, .x, "")),
-  #       across(-any_of(c(name_to, wrap_cols)), ~ifelse(.data$gp, "", .x)),
-  #     ) %>%
-  #     select(any_of(c(id_from, name_to)), everything(), -any_of(remove_cols))
-  # }
-
   if(rtn_flextable){
-    rtn = rtn %>% flextable %>% border(title_rows, border.top = fp_border()) %>%
-      bold(title_rows) %>% align(title_rows, align="left")
+    lifecycle::deprecate_warn(
+      "0.10.0",
+      "ct_compact(rtn_flextable)"
+    )
+    title_rows = which(replace_na(rtn[[id_from]] != lag(rtn[[id_from]]), TRUE))
+    rtn = rtn %>% flextable() %>% 
+      border(title_rows, border.top = fp_border()) %>%
+      bold(title_rows) %>% 
+      align(title_rows, align="left")
   }
 
   attr(rtn, "title_rows") = id

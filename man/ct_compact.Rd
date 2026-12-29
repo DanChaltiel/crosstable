@@ -16,7 +16,7 @@
   keep_id = TRUE,
   collapse = NULL,
   wrap_cols = NULL,
-  rtn_flextable = FALSE,
+  rtn_flextable = deprecated(),
   na_values = NA
 )
 
@@ -48,7 +48,7 @@
 
 \item{wrap_cols}{name of the columns to wrap}
 
-\item{rtn_flextable}{whether to return a formatted \code{\link[flextable:flextable]{flextable::flextable()}} object or a simple \code{data.frame}}
+\item{rtn_flextable}{Deprecated. Whether to return a formatted \code{\link[flextable:flextable]{flextable::flextable()}} object or a simple \code{data.frame}}
 
 \item{na_values}{Values in \code{name_to} that are treated as missing and prevent collapsing a group. Defaults to \code{NA} for data.frames; crosstables use \code{NA} and \code{"NA"}.}
 
