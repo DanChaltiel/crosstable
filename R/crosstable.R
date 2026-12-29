@@ -2,7 +2,7 @@
 #' @importFrom utils globalVariables
 utils::globalVariables(c(".", "x", "y", "n", "f", "where", "ct", "col_keys",
                          "p_col", ".col_1", ".col_2", "value",
-                         ".data", ".env"))
+                         ".data", ".env", "n_rows", "n_matches", "has_na", "added"))
 
 crosstable_caller = rlang::env()
 
@@ -27,7 +27,7 @@ crosstable_caller = rlang::env()
 #' @param showNA Whether to show NA in categorical variables (one of \code{c("ifany", "always", "no")}, like in \code{table()}).
 #' @param label Whether to show labels. See [import_labels()] or [set_label()]for how to add labels to the dataset columns.
 #' @param cor_method One of `c("pearson", "kendall", "spearman")` to indicate which correlation coefficient is to be used.
-#' @param drop_levels Whether to drop unused levels of factor variables. Default to `TRUE`.
+#' @param drop_levels Whether to drop unused levels of factor variables. Logical variables being described are treated as factors with levels `FALSE` and `TRUE`. Default to `FALSE`.
 #' @param remove_zero_percent Whether to remove proportions when `n==0`. Default to `FALSE`.
 #' @param times When using formula with [survival::Surv()] objects, which times to summarize.
 #' @param followup When using formula with [survival::Surv()] objects, whether to display follow-up time.
@@ -277,7 +277,7 @@ crosstable = function(data, cols=everything(), ..., by=NULL,
   if(ncol_x>0){
     data_x = data_x %>% mutate(
       across(where(is.logical),
-             ~ .x %>% as.character() %>% set_label(get_label(.x))),
+             ~ factor(.x, levels=c(FALSE, TRUE)) %>% set_label(get_label(.x))),
       across(where(~is.numeric.and.not.surv(.x) && n_distinct(.x, na.rm=TRUE)<=unique_numeric),
              ~{
                levels = na.omit(unique(mixedsort(.x)))
