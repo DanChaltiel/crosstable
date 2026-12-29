@@ -31,3 +31,4 @@ DEV\.R
 ^codemeta\.json$
 ^CRAN-SUBMISSION$
 ^revdep$
+^AGENTS\.md$
