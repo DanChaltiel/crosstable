@@ -42,7 +42,7 @@
 
 \item{keep_id}{whether to keep \code{id_from} in the output.}
 
-\item{collapse}{levels to collapse into one row.}
+\item{collapse}{Levels to collapse into one row. Groups with one or two rows and exactly one matching level are eligible, unless they contain a missing-value or total row. Multiple matching levels within a group are an error.}
 
 \item{wrap_cols}{name of the columns to wrap}
 

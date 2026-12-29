@@ -59,7 +59,7 @@ crosstable(
 
 \item{cor_method}{One of \code{c("pearson", "kendall", "spearman")} to indicate which correlation coefficient is to be used.}
 
-\item{drop_levels}{Whether to drop unused levels of factor variables. Default to \code{TRUE}.}
+\item{drop_levels}{Whether to drop unused levels of factor variables. Logical variables being described are treated as factors with levels \code{FALSE} and \code{TRUE}. Default to \code{FALSE}.}
 
 \item{remove_zero_percent}{Whether to remove proportions when \code{n==0}. Default to \code{FALSE}.}
 

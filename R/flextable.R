@@ -7,7 +7,7 @@
 #' @param by_header a string to override the header if `x` has only one `by` stratum.
 #' @param autofit whether to automatically adjust the table. Can also be a function.
 #' @param compact whether to compact the table. If `TRUE`, see [ct_compact.crosstable()] to see how to use `keep_id`.
-#' @param collapse levels to collapse when in compact format. Ignored if `compact!=TRUE`. See examples.
+#' @param collapse Levels to collapse when in compact format. Groups containing a missing-value or total row are not collapsed. Ignored if `compact!=TRUE`. See [ct_compact()] for details.
 #' @param show_test_name in the `test` column, show the test name.
 #' @param allow_breaks whether to allow the table to break on .
 #' @param fontsizes font sizes as a list of keys. Default to `list(body=11, subheaders=11, header=11)`. If set through arguments instead of options, all 3 names should be specified.

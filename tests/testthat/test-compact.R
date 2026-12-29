@@ -59,6 +59,85 @@ test_that("Compact and collapse", {
 
 })
 
+
+test_that("Collapse handles constant logical variables (#122)", {
+  d = tibble(mixed = rep(c(FALSE, TRUE), 5),
+             all_true = rep(TRUE, 10), all_false = rep(FALSE, 10))
+  ct = crosstable(d, percent_pattern = "{n}")
+  expect_equal(ct_compact(ct, collapse = TRUE)$value, c("5", "10", "0"))
+  expect_equal(ct_compact(ct, collapse = TRUE)$variable, names(d))
+
+  ct = crosstable(d, drop_levels = TRUE, percent_pattern = "{n}")
+  expect_equal(ct_compact(ct, collapse = TRUE)$variable,
+               c("mixed", "all_true", "all_false", "FALSE"))
+
+  ct = crosstable(d, all_false, percent_pattern = "{n}/{n_col}")
+  expect_equal(ct_compact(ct, collapse = TRUE)$value, "0/10")
+
+  ft = crosstable(d, all_false) %>% as_flextable(compact = TRUE, collapse = TRUE)
+  expect_equal(ft$body$dataset$variable, "all_false")
+  expect_equal(ft$body$dataset$value, "0 (0%)")
+})
+
+test_that("Collapse supports single matching levels without matching headers", {
+  d = tibble(x = rep("Yes", 10), y = rep("No", 10),
+             z = rep(c("Yes", "No"), 5)) %>%
+    apply_labels(x = "Yes", z = "Yes")
+  ct = crosstable(d, percent_pattern = "{n}")
+  out = ct_compact(ct, collapse = "Yes")
+  expect_equal(out$variable, c("Yes", "y", "No", "Yes"))
+  expect_equal(out$value, c("10", NA_character_, "10", "5"))
+})
+
+test_that("Collapse preserves missing-value and total rows", {
+  d = tibble(x = c(rep(TRUE, 8), NA, NA), y = rep(TRUE, 10))
+  ct = crosstable(d, percent_pattern = "{n}")
+  out = ct_compact(ct, collapse = TRUE)
+  expect_equal(out$variable, c("x", "FALSE", "TRUE", "NA", "y"))
+  expect_equal(out$value, c(NA_character_, "0", "8", "2", "10"))
+
+  ct = crosstable(d, showNA = FALSE, percent_pattern = "{n}")
+  expect_equal(ct_compact(ct, collapse = TRUE)$value, c("8", "10"))
+
+  ct = crosstable(d, y, total = "column", percent_pattern = "{n}")
+  expect_equal(ct_compact(ct, collapse = TRUE)$variable,
+               c("y", "FALSE", "TRUE", "Total"))
+
+  ct = crosstable(d, y, drop_levels = TRUE, total = "column")
+  expect_equal(ct_compact(ct, collapse = TRUE)$variable, c("y", "TRUE", "Total"))
+
+  ct = crosstable(d, x, drop_levels = TRUE)
+  expect_equal(ct_compact(ct, collapse = TRUE)$variable, c("x", "TRUE", "NA"))
+})
+
+test_that("Collapse rejects multiple candidates within the same group", {
+  d = tibble(x = rep(c("Yes", "Oui", "No"), 2),
+             y = rep(c("Yes", "No"), 3), z = rep(c("Oui", "Non"), 3))
+  ct = crosstable(d, y:z, percent_pattern = "{n}")
+  expect_equal(ct_compact(ct, collapse = c("Yes", "Oui"))$value, c("3", "3"))
+  ct = crosstable(d, x)
+  expect_equal(ct_compact(ct, collapse = "Yes")$variable, c("x", "No", "Oui", "Yes"))
+  expect_error(ct_compact(ct, collapse = c("Yes", "Oui")),
+               class = "crosstable_collapse_ambiguous_error")
+})
+
+test_that("Collapse preserves stratified counts and zero cells", {
+  d = tibble(arm = rep(c("Control", "Treatment"), each = 5),
+             x = rep(c(FALSE, TRUE), each = 5),
+             y = rep(FALSE, 10))
+  ct = crosstable(d, x:y, by = arm, total = "row", percent_pattern = "{n}")
+  out = ct_compact(ct, collapse = TRUE)
+  expect_equal(out$Control, c("0", "0"))
+  expect_equal(out$Treatment, c("5", "0"))
+  expect_equal(nrow(out), 2)
+  expect_true("Total" %in% names(out))
+
+  ct = crosstable(d[d$arm == "Control", ], x, percent_pattern = "{n}")
+  expect_equal(ct_compact(ct, collapse = TRUE)$value, "0")
+
+  expect_null(test_tabular_auto(factor(d$y, levels = c(FALSE, TRUE)), d$arm)$p.value)
+})
+
 test_that("Compact method OK with as_flextable()", {
 
   ct = mtcars2 %>%

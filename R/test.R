@@ -89,7 +89,7 @@ display_test = function(test, digits = 4, method = TRUE) {
 test_tabular_auto = function(x, y) {
   tab = table(x, y)
   null_test = list(p.value=NULL, method=NULL)
-  if(any(dim(tab) == 1)) {
+  if(sum(rowSums(tab)>0)<2 || sum(colSums(tab)>0)<2) {
     return(null_test)
   }
   exp = rowSums(tab)%*%t(colSums(tab))/sum(tab)
