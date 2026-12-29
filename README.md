@@ -8,6 +8,7 @@
 [![Package-License](http://img.shields.io/badge/license-GPL--3-brightgreen.svg?style=flat)](http://www.gnu.org/licenses/gpl-3.0.html)
 [![Lifecycle: stable](https://img.shields.io/badge/lifecycle-stable-blue.svg)](https://lifecycle.r-lib.org/articles/stages.html)
 [![CRAN status](https://www.r-pkg.org/badges/version/crosstable)](https://CRAN.R-project.org/package=crosstable)
+[![CRAN Task View: ClinicalTrials](https://img.shields.io/badge/CRAN%20Task%20View-ClinicalTrials-blue.svg)](https://cran.r-project.org/view=ClinicalTrials)
 [![CRAN RStudio mirror downloads](https://cranlogs.r-pkg.org/badges/grand-total/crosstable?color=blue)](https://r-pkg.org/pkg/crosstable)
 [![Last Commit](https://img.shields.io/github/last-commit/DanChaltiel/crosstable)](https://github.com/DanChaltiel/crosstable)
 [![Codecov test coverage](https://codecov.io/gh/DanChaltiel/crosstable/graph/badge.svg)](https://app.codecov.io/gh/DanChaltiel/crosstable)
