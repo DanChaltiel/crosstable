@@ -121,6 +121,24 @@ test_that("Collapse rejects multiple candidates within the same group", {
                class = "crosstable_collapse_ambiguous_error")
 })
 
+test_that("Collapse respects declared factor levels and wrapped statistics", {
+  d = tibble(x = factor(rep("No", 10), levels = c("No", "Yes")))
+  ct = crosstable(d, percent_pattern = "{n}")
+  expect_equal(ct_compact(ct, collapse = "Yes")$value, "0")
+  ct = crosstable(d, drop_levels = TRUE)
+  expect_equal(ct_compact(ct, collapse = "Yes")$variable, c("x", "No"))
+
+  df = tibble(id = c("x", "x", "y"), label = c("X", "X", "Y"),
+              variable = c("No", "Yes", "Other"), value = c("6", "4", "10"),
+              test = c("p", NA, "q"), effect = c("e", NA, "f"))
+  out = ct_compact(df, name_from = "label", id_from = "id",
+                   collapse = "Yes", wrap_cols = c("test", "effect"))
+  expect_equal(out$variable, c("X", "Y", "Other"))
+  expect_equal(out$value, c("4", NA_character_, "10"))
+  expect_equal(out$test, c("p", "q", NA_character_))
+  expect_equal(out$effect, c("e", "f", NA_character_))
+})
+
 test_that("Collapse preserves stratified counts and zero cells", {
   d = tibble(arm = rep(c("Control", "Treatment"), each = 5),
              x = rep(c(FALSE, TRUE), each = 5),

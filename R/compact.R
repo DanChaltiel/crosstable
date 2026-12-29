@@ -33,7 +33,7 @@ ct_compact = function(data, ...){
 #' @importFrom dplyr across all_of any_of arrange bind_rows distinct everything filter if_else lag mutate n pull row_number select summarise
 #' @importFrom flextable align bold border
 #' @importFrom officer fp_border
-#' @importFrom rlang ensym set_names
+#' @importFrom rlang set_names
 #' @importFrom stats na.omit
 #' @importFrom tidyr replace_na
 #'
@@ -82,7 +82,7 @@ ct_compact.data.frame = function(data, name_from, name_to="variable", ...,
                 class="crosstable_collapse_ambiguous_error")
     }
     collapse_grp = groups %>%
-      filter(n_rows<=2, n_matches==1, !has_extra_row) %>%
+      filter(.data$n_rows<=2, .data$n_matches==1, !.data$has_extra_row) %>%
       pull(all_of(id_from))
   }
 
@@ -125,9 +125,8 @@ ct_compact.data.frame = function(data, name_from, name_to="variable", ...,
   # }
 
   if(rtn_flextable){
-    id2 = title_rows
-    rtn = rtn %>% flextable %>% border(id2, border.top = fp_border()) %>%
-      bold(id2) %>% align(id2, align="left")
+    rtn = rtn %>% flextable %>% border(title_rows, border.top = fp_border()) %>%
+      bold(title_rows) %>% align(title_rows, align="left")
   }
 
   attr(rtn, "title_rows") = id
