@@ -62,8 +62,7 @@ ct_compact.data.frame = function(data, name_from, name_to="variable", ...,
     remove_cols = setdiff(remove_cols, id_from)
   }
 
-  wrap_cols = as.character(wrap_cols)
-  data[[name_to]] = as.character(data[[name_to]])
+  data = data %>% mutate(across(all_of(name_to), as.character))
   id_levels = unique(data[[id_from]])
   collapse_grp = NULL
   if(!is.null(collapse) && !isFALSE(collapse)){
@@ -82,7 +81,7 @@ ct_compact.data.frame = function(data, name_from, name_to="variable", ...,
                 class="crosstable_collapse_ambiguous_error")
     }
     collapse_grp = groups %>%
-      filter(.data$n_rows<=2, .data$n_matches==1, !.data$has_extra_row) %>%
+      filter(n_rows<=2, n_matches==1, !has_extra_row) %>%
       pull(all_of(id_from))
   }
 
