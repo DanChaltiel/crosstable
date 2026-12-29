@@ -5,7 +5,7 @@
 #'
 #' @param test_summarize a function of two arguments (continuous variable and grouping variable), used to compare continuous variable. Must return a list of two components: `p.value` and `method`. See [`test_summarize_auto`] or [`test_summarize_linear_contrasts`] for some examples of such functions.
 #' @param test_tabular a function of two arguments (two categorical variables), used to test association between two categorical variables.  Must return a list of two components: `p.value` and `method`. See [`test_tabular_auto`] for example.
-#' @param test_correlation a function of three arguments (two continuous variables plus the correlation method), used to test association between two continuous variables.  Like `cor.test`, it must return a list of at least `estimate`, `p.value`, and `method`, with also `conf.int` optionally. See [`test_correlation_auto`] for example.
+#' @param test_correlation a function of three arguments (two continuous variables plus the correlation method), used to test association between two continuous variables.  Like `cor.test`, it must return a list of at least `estimate`, `p.value`, and `method`, with also `conf.int` optionally (with a `conf.level` attribute if known). See [`test_correlation_auto`] for example.
 #' @param test_survival a function of one argument (the formula `surv~by`), used to compare survival estimations. Must return a list of two components: `p.value` and `method`. See [`test_survival_logrank`] for example.
 #' @param test_display function used to display the test result. See [`display_test`].
 #' @param plim number of digits for the p value.
@@ -178,30 +178,40 @@ test_summarize_auto = function(x, g) {
 #' @param x vector
 #' @param by another vector
 #' @param method "pearson", "kendall", or "spearman"
+#' @param conf_level confidence level for Pearson's correlation interval.
+#'
+#' @details Method labels follow the selection logic in R's
+#' [cor.test.R](https://github.com/wch/r-source/blob/trunk/src/library/stats/R/cor.test.R) and
+#' [prho.c](https://github.com/wch/r-source/blob/trunk/src/library/stats/src/prho.c).
 #'
 #' @return the correlation test with appropriate method
 #' @author Dan Chaltiel, David Hajage
 #' @export
 #' @importFrom stats cor.test
-#' @importFrom stringr str_detect
-test_correlation_auto = function(x, by, method) {
-  exact=TRUE
-  ct = withCallingHandlers(
-    tryCatch(cor.test(x, by, method = method)),
-    warning=function(m) {
-      if(str_detect(conditionMessage(m), "exact p-value"))
-        exact<<-FALSE
-      invokeRestart("muffleWarning")
-    }
-  )
-
-  if(method %in% c("kendall", "spearman")){
-    if(!exact){
-      ct$method = paste0(ct$method, ", normal approximation")
-    } else {
-      ct$method = paste0(ct$method, ", exact test")
-    }
+#' @importFrom glue glue
+test_correlation_auto = function(x, by, method, conf_level=0.95) {
+  method = match.arg(method, c("pearson", "kendall", "spearman"))
+  if(method=="pearson"){
+    return(cor.test(x, by, method=method, conf.level=conf_level))
   }
+
+  ok = complete.cases(x, by)
+  n = sum(ok)
+  ties = anyDuplicated(x[ok]) > 0 || anyDuplicated(by[ok]) > 0
+  max_n = if(method=="kendall") 49 else 1290
+  exact = !ties && n <= max_n
+
+  ct = cor.test(x, by, method=method, exact=exact, conf.level=conf_level)
+  if(is.na(ct$p.value)) return(ct)
+
+  if(!exact){
+    suffix = if(method=="kendall") "normal approximation" else "t approximation"
+  } else if(method=="spearman" && n>=10){
+    suffix = "Edgeworth approximation"
+  } else {
+    suffix = "exact test"
+  }
+  ct$method = as.character(glue("{ct$method}, {suffix}"))
   ct
 }
 

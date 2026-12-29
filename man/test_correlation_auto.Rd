@@ -4,7 +4,7 @@
 \alias{test_correlation_auto}
 \title{test for correlation coefficients}
 \usage{
-test_correlation_auto(x, by, method)
+test_correlation_auto(x, by, method, conf_level = 0.95)
 }
 \arguments{
 \item{x}{vector}
@@ -12,12 +12,19 @@ test_correlation_auto(x, by, method)
 \item{by}{another vector}
 
 \item{method}{"pearson", "kendall", or "spearman"}
+
+\item{conf_level}{confidence level for Pearson's correlation interval.}
 }
 \value{
 the correlation test with appropriate method
 }
 \description{
 test for correlation coefficients
+}
+\details{
+Method labels follow the selection logic in R's
+\href{https://github.com/wch/r-source/blob/trunk/src/library/stats/R/cor.test.R}{cor.test.R} and
+\href{https://github.com/wch/r-source/blob/trunk/src/library/stats/src/prho.c}{prho.c}.
 }
 \author{
 Dan Chaltiel, David Hajage

@@ -146,12 +146,19 @@ summarize_numeric_numeric = function(x, by, method, digits, test, test_args){
   cor=round(ct$estimate, digits=digits)
   if(!is.null(ct$conf.int)){
     ci=round(ct$conf.int, digits=digits)
-    value=glue("{cor} \n95%CI [{ci[1]};{ci[2]}]")
+    level=attr(ct$conf.int, "conf.level")
+    ci_label=if(is.null(level)) "CI" else glue("{level*100}%CI")
+    value=glue("{cor} \n{ci_label} [{ci[1]};{ci[2]}]")
   } else {
     value=glue("{cor}")
   }
 
-  if(test) .test=test_args$test_display(ct) else .test=NULL
+  if(test){
+    .test=test_args$test_display(ct, digits=test_args$plim,
+                                method=test_args$show_method)
+  } else {
+    .test=NULL
+  }
 
   tibble(variable=method, value=as.character(value)) %>% mutate(test=.test)
 }
