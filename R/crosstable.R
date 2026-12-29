@@ -1,6 +1,6 @@
 
 #' @importFrom utils globalVariables
-utils::globalVariables(c(".", "x", "y", "n", "where", "ct", "col_keys",
+utils::globalVariables(c(".", "x", "y", "n", "f", "where", "ct", "col_keys",
                          "p_col", ".col_1", ".col_2", "value",
                          ".data", ".env"))
 
