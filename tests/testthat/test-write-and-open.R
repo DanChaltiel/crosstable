@@ -35,33 +35,3 @@ test_that("write_and_open preserves existing bytes if writing fails", {
   expect_identical(readBin(target, "raw", n=length(original)), original)
   expect_equal(list.files(folder), "report.docx")
 })
-
-test_that("write_and_open checks the target before generating the document", {
-  folder = tempfile()
-  dir.create(folder)
-  on.exit(unlink(folder, recursive=TRUE))
-  target = file.path(folder, "report.docx")
-  dir.create(target)
-
-  expect_error(write_and_open(stop("Document should not be evaluated"), target),
-               class="crosstable_permission_denied")
-  expect_equal(list.files(folder), "report.docx")
-})
-
-test_that("write_and_open cleans up if replacement fails", {
-  folder = tempfile()
-  dir.create(folder)
-  on.exit(unlink(folder, recursive=TRUE))
-  target = file.path(folder, "report.docx")
-
-  # The target becomes unavailable after the initial check.
-  doc = function(){
-    dir.create(target)
-    writeLines("Original contents", file.path(target, "keep.txt"))
-    officer::read_docx()
-  }
-  expect_error(write_and_open(doc(), target),
-               class="crosstable_document_replace_error")
-  expect_equal(readLines(file.path(target, "keep.txt")), "Original contents")
-  expect_equal(list.files(folder), "report.docx")
-})

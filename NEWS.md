@@ -5,7 +5,7 @@ Crosstables for descriptive analyses. See documentation at <https://danchaltiel.
 
 #### Bug fixes and improvements
 
--   Preserve existing documents in `write_and_open()` if writing or replacing the file fails.
+-   Preserve existing documents in `write_and_open()` if writing or replacing the file fails. (#137)
 
 -   Preserve both levels of logical variables being described unless `drop_levels = TRUE`, allowing `collapse = TRUE` to display zero events correctly. Collapse also supports single matching levels, preserves groups with missing rows, and reports ambiguous matches or requests to collapse crosstables containing total rows. (#122, building on #126)
 

@@ -897,16 +897,16 @@ docx_bookmarks2 = function(x, return_vector=FALSE,
 #' write_and_open(doc, "example.docx", add_date=Sys.Date()-1)
 #' }
 write_and_open = function(doc, docx.file, add_date=FALSE){
-  temporary = missing(docx.file) || is.null(docx.file)
-  if(temporary){
-    docx.file = tempfile(fileext=".docx")
-  } else if(!isFALSE(add_date)){
+  has_target = !missing(docx.file) && !is.null(docx.file)
+  if(has_target && !isFALSE(add_date)){
     ext = tools::file_ext(docx.file)
     file = tools::file_path_sans_ext(docx.file)
     if(isTRUE(add_date)) add_date = Sys.Date()
     if(is.date(add_date)) add_date = format(add_date, "%Y-%m-%d")
     docx.file = paste0(file, "_", add_date, ".", ext)
   }
+
+  if(!has_target) docx.file = tempfile(fileext=".docx")
 
   # Check for a locked target without modifying it.
   if(file.exists(docx.file)){
@@ -922,7 +922,7 @@ write_and_open = function(doc, docx.file, add_date=FALSE){
 
   # Write beside the target so replacement does not cross file systems.
   tmp = docx.file
-  if(!temporary){
+  if(has_target){
     tmp = tempfile(tmpdir=dirname(docx.file),
                    fileext=paste0(".", tools::file_ext(docx.file)))
   }
@@ -945,7 +945,7 @@ write_and_open = function(doc, docx.file, add_date=FALSE){
               class="crosstable_document_write_error")
   }
 
-  if(!temporary && !suppressWarnings(file.rename(tmp, docx.file))){
+  if(has_target && !suppressWarnings(file.rename(tmp, docx.file))){
     cli_abort(c("Could not replace the target file. Is it already open or not writable?",
                 i="File: {docx.file}"),
               class=c("crosstable_document_replace_error", "crosstable_permission_denied"))
