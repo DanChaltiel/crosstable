@@ -868,7 +868,8 @@ docx_bookmarks2 = function(x, return_vector=FALSE,
 
 #' Alternative to default `officer` print() function. Write the file and try to open it right away.
 #'
-#' As it tests if the file is writable, this function also prevents `officer:::print.rdocx()` to abort the RStudio session.
+#' Checks whether an existing target file is writable before generating the document, which is particularly useful when the file is already open in Word.
+#' Existing documents are preserved if writing fails.
 #'
 #' @param doc the docx object
 #' @param docx.file the name of the target file. If missing or NULL, the doc will open in a temporary file.
@@ -895,9 +896,9 @@ docx_bookmarks2 = function(x, return_vector=FALSE,
 #' write_and_open(doc, "example.docx", add_date=TRUE)
 #' write_and_open(doc, "example.docx", add_date=Sys.Date()-1)
 #' }
-# nocov start
 write_and_open = function(doc, docx.file, add_date=FALSE){
-  if(!missing(docx.file) && !isFALSE(add_date)){
+  has_target = !missing(docx.file) && !is.null(docx.file)
+  if(has_target && !isFALSE(add_date)){
     ext = tools::file_ext(docx.file)
     file = tools::file_path_sans_ext(docx.file)
     if(isTRUE(add_date)) add_date = Sys.Date()
@@ -905,38 +906,55 @@ write_and_open = function(doc, docx.file, add_date=FALSE){
     docx.file = paste0(file, "_", add_date, ".", ext)
   }
 
-  #checking if the file is already open... by removing it
-  tryCatch({
-    if(missing(docx.file) || is.null(docx.file)){
-      docx.file = tempfile(fileext=".docx")
-    } else if(file.exists(docx.file)) {
-      file.remove(docx.file)
-    }
-  }, warning=function(w) {
-    message(w)
-    if(str_detect(w$message, "Permission denied")){
-      cli_abort(c("Permission denied. Is the file already open?",
-                  i="File: {docx.file}"),
-                class="crosstable_permission_denied")
-    }
-  })
+  if(!has_target) docx.file = tempfile(fileext=".docx")
 
-  tryCatch({
-    print(doc, target=docx.file)
-    if(interactive()) browseURL(normalizePath(docx.file))
-  }, error=function(e) {
-    if(str_detect(e$message, "Permission denied")){
-      cli_abort(c("Permission denied. Is the file already open?",
-                  i="File: {docx.file}"),
-                class="crosstable_permission_denied")
+  # Check for a locked target without modifying it.
+  if(file.exists(docx.file)){
+    tryCatch(
+      suppressWarnings(close(file(docx.file, open="r+b"))),
+      error=function(e){
+        cli_abort(c("Permission denied. Is the file already open?",
+                    i="File: {docx.file}"),
+                  class="crosstable_permission_denied", parent=e)
+      }
+    )
+  }
+
+  # Write beside the target so replacement does not cross file systems.
+  tmp = docx.file
+  if(has_target){
+    tmp = tempfile(tmpdir=dirname(docx.file),
+                   fileext=paste0(".", tools::file_ext(docx.file)))
+  }
+  on.exit(unlink(tmp), add=TRUE)
+
+  tryCatch(
+    print(doc, target=tmp),
+    error=function(e){
+      if(str_detect(conditionMessage(e), "Permission denied")){
+        cli_abort(c("Permission denied. Is the file already open?",
+                    i="File: {docx.file}"),
+                  class="crosstable_permission_denied", parent=e)
+      }
+      stop(e)
     }
-    stop(e)
-  }, warning=function(w) {
-    warning(w)
-  }, finally={}
   )
+
+  if(!file.exists(tmp) || is.na(file.size(tmp)) || file.size(tmp)==0){
+    cli_abort("No document was written to the temporary file.",
+              class="crosstable_document_write_error")
+  }
+
+  if(has_target && !suppressWarnings(file.rename(tmp, docx.file))){
+    cli_abort(c("Could not replace the target file. Is it already open or not writable?",
+                i="File: {docx.file}"),
+              class=c("crosstable_document_replace_error", "crosstable_permission_denied"))
+  }
+  on.exit(NULL)
+
+  if(interactive()) browseURL(normalizePath(docx.file))
+  invisible(NULL)
 }
-# nocov end
 
 
 
