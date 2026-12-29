@@ -35,7 +35,20 @@ copy_label_from(x, from)
 
 ## Value
 
-An object of the same type as `x`, with labels
+An object of the same underlying type as `x`, with labels.
+
+## Details
+
+For standard `difftime`, `glue` and `hms` vectors, an internal
+`ct_labelled` class is appended to preserve labels during row operations
+such as
+[`dplyr::filter()`](https://dplyr.tidyverse.org/reference/filter.html)
+and
+[`dplyr::arrange()`](https://dplyr.tidyverse.org/reference/arrange.html).
+Labels may still be lost when combining vectors or changing their type.
+Use
+[`remove_labels()`](https://danchaltiel.github.io/crosstable/reference/remove_labels.md)
+to remove the label and this additional class.
 
 ## See also
 

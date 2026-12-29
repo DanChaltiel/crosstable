@@ -20,7 +20,8 @@ remove_labels(x)
 
 ## Value
 
-An object of the same type as `x`, with no labels
+An object of the same type as `x`, with no labels or the internal
+`ct_labelled` class.
 
 ## See also
 
