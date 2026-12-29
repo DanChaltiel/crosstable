@@ -60,16 +60,16 @@ test_that("Statistical Tests", {
     expect_equal(x$test[1], "p value: <0.0001 \n(Pearson's product-moment correlation)")
     #Kendall with ties
     x=crosstable(mtcars3, mpg, by=disp, cor_method="kendall", test=T)
-    expect_equal(x$test[1], "p value: <0.0001 \n(Kendall's rank correlation tau)")
+    expect_equal(x$test[1], "p value: <0.0001 \n(Kendall's rank correlation tau, normal approximation)")
     #Kendall with a large sample
     x=crosstable(iris, Petal.Length, by=Sepal.Length, cor_method="kendall", test=T)
-    expect_equal(x$test[1], "p value: <0.0001 \n(Kendall's rank correlation tau)")
+    expect_equal(x$test[1], "p value: <0.0001 \n(Kendall's rank correlation tau, normal approximation)")
     #Spearman with ties
     x=crosstable(mtcars3, mpg, by=disp, cor_method="spearman", test=T)
-    expect_equal(x$test[1], "p value: <0.0001 \n(Spearman's rank correlation rho)")
+    expect_equal(x$test[1], "p value: <0.0001 \n(Spearman's rank correlation rho, t approximation)")
     #Spearman without ties
     x=crosstable(dummy_data, x_exp, by=y, cor_method="spearman", test=T)
-    expect_equal(x$test[1], "p value: 0.1860 \n(Spearman's rank correlation rho)")
+    expect_equal(x$test[1], "p value: 0.1860 \n(Spearman's rank correlation rho, Edgeworth approximation)")
 
 
     ##SURVIVAL
@@ -89,16 +89,28 @@ test_that("Correlation tests agree with cor.test", {
     actual = test_correlation_auto(x, y, "pearson", conf_level=level)
     expect_equal(actual$conf.int, expected$conf.int)
   }
-  for(method in c("kendall", "spearman")){
-    for(n in c(8, 60)){
-      xx = rep(x, length.out=n)
-      yy = rep(y, length.out=n)
-      expected = suppressWarnings(cor.test(xx, yy, method=method))
-      actual = test_correlation_auto(xx, yy, method)
-      expect_equal(actual$estimate, expected$estimate)
-      expect_equal(actual$p.value, expected$p.value)
-      expect_equal(actual$method, expected$method)
-    }
+  cases = tibble(
+    method = c(rep("kendall", 3), rep("spearman", 5)),
+    n = c(49, 50, 8, 9, 10, 1290, 1291, 8),
+    ties = c(FALSE, FALSE, TRUE, FALSE, FALSE, FALSE, FALSE, TRUE),
+    suffix = c("exact test", "normal approximation", "normal approximation",
+               "exact test", "Edgeworth approximation", "Edgeworth approximation",
+               "t approximation", "t approximation")
+  )
+  for(i in seq_len(nrow(cases))){
+    n = cases$n[i]
+    method = cases$method[i]
+    xx = seq_len(n)
+    yy = c(seq(2, n, by=2), seq(1, n, by=2))
+    if(cases$ties[i]) yy[1] = yy[2]
+    # Incomplete pairs must not change the sample size or introduce ties.
+    xx = c(xx, 1, NA)
+    yy = c(yy, NA, 1)
+    expected = suppressWarnings(cor.test(xx, yy, method=method))
+    actual = test_correlation_auto(xx, yy, method)
+    expect_equal(actual$estimate, expected$estimate)
+    expect_equal(actual$p.value, expected$p.value)
+    expect_equal(actual$method, paste(expected$method, cases$suffix[i], sep=", "))
   }
 })
 

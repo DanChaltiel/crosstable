@@ -21,6 +21,11 @@ the correlation test with appropriate method
 \description{
 test for correlation coefficients
 }
+\details{
+Method labels follow the selection logic in R's
+\href{https://github.com/wch/r-source/blob/trunk/src/library/stats/R/cor.test.R}{cor.test.R} and
+\href{https://github.com/wch/r-source/blob/trunk/src/library/stats/src/prho.c}{prho.c}.
+}
 \author{
 Dan Chaltiel, David Hajage
 }
