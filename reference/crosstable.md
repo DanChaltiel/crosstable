@@ -121,7 +121,9 @@ crosstable(
 
 - drop_levels:
 
-  Whether to drop unused levels of factor variables. Default to `TRUE`.
+  Whether to drop unused levels of factor variables. Logical variables
+  being described are treated as factors with levels `FALSE` and `TRUE`.
+  Default to `FALSE`.
 
 - remove_zero_percent:
 

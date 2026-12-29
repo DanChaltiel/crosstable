@@ -59,8 +59,11 @@ as_flextable(x, ...)
 
 - collapse:
 
-  levels to collapse when in compact format. Ignored if `compact!=TRUE`.
-  See examples.
+  Levels to collapse when in compact format. Groups containing a
+  missing-value row are not collapsed. Collapsing is not allowed when
+  the crosstable contains total rows. Ignored if `compact!=TRUE`. See
+  [`ct_compact()`](https://danchaltiel.github.io/crosstable/reference/ct_compact.md)
+  for details.
 
 - show_test_name:
 

@@ -15,7 +15,8 @@ ct_compact(
   keep_id = TRUE,
   collapse = NULL,
   wrap_cols = NULL,
-  rtn_flextable = FALSE
+  rtn_flextable = deprecated(),
+  na_values = NA
 )
 
 # S3 method for class 'crosstable'
@@ -26,7 +27,8 @@ ct_compact(
   id_from = ".id",
   label_with_id = FALSE,
   keep_id = TRUE,
-  ...
+  ...,
+  collapse = NULL
 )
 ```
 
@@ -60,7 +62,11 @@ ct_compact(
 
 - collapse:
 
-  levels to collapse into one row.
+  Levels to collapse into one row. Groups with one or two rows and
+  exactly one matching level are eligible, unless they contain a
+  missing-value row. Multiple matching levels within a group raise an
+  error. For crosstables, collapsing is not allowed when `total` is
+  `"column"` or `"both"`.
 
 - wrap_cols:
 
@@ -68,9 +74,15 @@ ct_compact(
 
 - rtn_flextable:
 
-  whether to return a formatted
+  Deprecated. Whether to return a formatted
   [`flextable::flextable()`](https://davidgohel.github.io/flextable/reference/flextable.html)
   object or a simple `data.frame`
+
+- na_values:
+
+  Values in `name_to` that are treated as missing and prevent collapsing
+  a group. Defaults to `NA` for data.frames; crosstables use `NA` and
+  `"NA"`.
 
 - label_with_id:
 
