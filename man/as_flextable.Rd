@@ -43,7 +43,7 @@ as_flextable(x, ...)
 
 \item{compact}{whether to compact the table. If \code{TRUE}, see \code{\link[=ct_compact.crosstable]{ct_compact.crosstable()}} to see how to use \code{keep_id}.}
 
-\item{collapse}{Levels to collapse when in compact format. Groups containing a missing-value row are not collapsed. Collapsing is not allowed when the crosstable contains total rows. Ignored if \code{compact!=TRUE}. See \code{\link{ct_compact}} for details.}
+\item{collapse}{Levels to collapse when in compact format. Groups containing a missing-value row are not collapsed. Collapsing is not allowed when the crosstable contains total rows. Ignored if \code{compact!=TRUE}. See \code{\link[=ct_compact]{ct_compact()}} for details.}
 
 \item{show_test_name}{in the \code{test} column, show the test name.}
 

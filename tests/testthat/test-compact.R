@@ -4,7 +4,10 @@
 
 test_that("Compact method OK with data.frame", {
     df=iris[c(1:5,51:55,101:105),]
-    expect_silent(ct_compact(df, name_from="Species", name_to="Petal.Length", rtn_flextable=TRUE))
+    lifecycle::expect_deprecated(
+      ct_compact(df, name_from="Species", name_to="Petal.Length", 
+                 rtn_flextable=TRUE)
+    )
 
     x=sloop::s3_dispatch(ct_compact(df, name_from="Species"))
     expect_true("ct_compact.data.frame" %in% x$method)

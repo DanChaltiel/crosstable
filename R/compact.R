@@ -55,7 +55,6 @@ ct_compact.data.frame = function(data, name_from, name_to="variable", ...,
   assert_scalar(name_from)
   assert_scalar(name_to)
   assert_scalar(id_from)
-  id = (data[[id_from]]!=lag(data[[id_from]])) %>% replace_na(TRUE)
 
   if(is.null(data[[name_to]])) data[[name_to]] = ""
   remove_cols = c(name_from, id_from, "gp", "added")
@@ -111,7 +110,7 @@ ct_compact.data.frame = function(data, name_from, name_to="variable", ...,
     select(any_of(c(id_from, name_to)), everything(), -any_of(remove_cols))
   rownames(rtn) = NULL #resets row numbers
 
-  if(rtn_flextable){
+  if(isTRUE(rtn_flextable)){
     lifecycle::deprecate_warn(
       "0.10.0",
       "ct_compact(rtn_flextable)"
@@ -123,7 +122,6 @@ ct_compact.data.frame = function(data, name_from, name_to="variable", ...,
       align(title_rows, align="left")
   }
 
-  attr(rtn, "title_rows") = id
   rtn
 }
 
