@@ -1,7 +1,8 @@
 # Alternative to default `officer` print() function. Write the file and try to open it right away.
 
-As it tests if the file is writable, this function also prevents
-`officer:::print.rdocx()` to abort the RStudio session.
+Checks whether an existing target file is writable before generating the
+document, which is particularly useful when the file is already open in
+Word. Existing documents are preserved if writing fails.
 
 ## Usage
 
