@@ -42,8 +42,8 @@ crosstable_test_args(
   a function of three arguments (two continuous variables plus the
   correlation method), used to test association between two continuous
   variables. Like `cor.test`, it must return a list of at least
-  `estimate`, `p.value`, and `method`, with also `conf.int` optionally.
-  See
+  `estimate`, `p.value`, and `method`, with also `conf.int` optionally
+  (with a `conf.level` attribute if known). See
   [`test_correlation_auto`](https://danchaltiel.github.io/crosstable/reference/test_correlation_auto.md)
   for example.
 
