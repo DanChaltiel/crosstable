@@ -12,9 +12,10 @@ pkgdown/index\.html
 test*.docx
 ~*.docx
 
-#test files
+#test & local files
 TODO.R
 dev-*.R
+*local*
 
 # Windows image file caches
 Thumbs.db
