@@ -16,7 +16,8 @@
   keep_id = TRUE,
   collapse = NULL,
   wrap_cols = NULL,
-  rtn_flextable = FALSE
+  rtn_flextable = FALSE,
+  na_values = NA
 )
 
 \method{ct_compact}{crosstable}(
@@ -26,7 +27,8 @@
   id_from = ".id",
   label_with_id = FALSE,
   keep_id = TRUE,
-  ...
+  ...,
+  collapse = NULL
 )
 }
 \arguments{
@@ -42,11 +44,13 @@
 
 \item{keep_id}{whether to keep \code{id_from} in the output.}
 
-\item{collapse}{Levels to collapse into one row. Groups with one or two rows and exactly one matching level are eligible, unless they contain a missing-value or total row. Multiple matching levels within a group are an error.}
+\item{collapse}{Levels to collapse into one row. Groups with one or two rows and exactly one matching level are eligible, unless they contain a missing-value row. Multiple matching levels within a group raise an error. For crosstables, collapsing is not allowed when \code{total} is \code{"column"} or \code{"both"}.}
 
 \item{wrap_cols}{name of the columns to wrap}
 
 \item{rtn_flextable}{whether to return a formatted \code{\link[flextable:flextable]{flextable::flextable()}} object or a simple \code{data.frame}}
+
+\item{na_values}{Values in \code{name_to} that are treated as missing and prevent collapsing a group. Defaults to \code{NA} for data.frames; crosstables use \code{NA} and \code{"NA"}.}
 
 \item{label_with_id}{\code{glue} pattern to keep the column name along with the label. If \code{TRUE}, default to \code{"{label} ({.id})"}.}
 }

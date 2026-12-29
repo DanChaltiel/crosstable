@@ -89,7 +89,7 @@ test_that("Collapse supports single matching levels without matching headers", {
   expect_equal(out$value, c("10", NA_character_, "10", "5"))
 })
 
-test_that("Collapse preserves missing-value and total rows", {
+test_that("Collapse preserves missing-value rows", {
   d = tibble(x = c(rep(TRUE, 8), NA, NA), y = rep(TRUE, 10))
   ct = crosstable(d, percent_pattern = "{n}")
   out = ct_compact(ct, collapse = TRUE)
@@ -99,15 +99,47 @@ test_that("Collapse preserves missing-value and total rows", {
   ct = crosstable(d, showNA = FALSE, percent_pattern = "{n}")
   expect_equal(ct_compact(ct, collapse = TRUE)$value, c("8", "10"))
 
-  ct = crosstable(d, y, total = "column", percent_pattern = "{n}")
-  expect_equal(ct_compact(ct, collapse = TRUE)$variable,
-               c("y", "FALSE", "TRUE", "Total"))
-
-  ct = crosstable(d, y, drop_levels = TRUE, total = "column")
-  expect_equal(ct_compact(ct, collapse = TRUE)$variable, c("y", "TRUE", "Total"))
-
   ct = crosstable(d, x, drop_levels = TRUE)
   expect_equal(ct_compact(ct, collapse = TRUE)$variable, c("x", "TRUE", "NA"))
+})
+
+test_that("Collapse rejects crosstables with total rows", {
+  d = tibble(x = rep(TRUE, 10), arm = rep(c("A", "B"), each = 5))
+  ct = crosstable(d, x, total = "column")
+  expect_error(ct_compact(ct, collapse = TRUE),
+               class = "crosstable_collapse_total_error")
+  expect_equal(ct_compact(ct)$variable, c("x", "FALSE", "TRUE", "Total"))
+  expect_equal(ct_compact(ct, collapse = FALSE)$variable,
+               c("x", "FALSE", "TRUE", "Total"))
+
+  ct = crosstable(d, x, by = arm, total = "both")
+  expect_error(as_flextable(ct, compact = TRUE, collapse = TRUE),
+               class = "crosstable_collapse_total_error")
+})
+
+test_that("Collapse distinguishes generic levels from missing-value conventions", {
+  df = tibble(label = rep(c("A", "B", "C", "D"), each = 2),
+              variable = c("Yes", "Total", "Yes", "NA", "Yes", NA, "Yes", "Missing"),
+              value = seq_len(8))
+  out = ct_compact(df, name_from = "label", collapse = "Yes")
+  expect_equal(out$variable, c("A", "B", "C", "Yes", NA, "D"))
+  expect_equal(out$value, c(1, 3, NA_real_, 5, 6, 7))
+
+  out = ct_compact(df, name_from = "label", collapse = "Yes",
+                   na_values = c(NA, "NA", "Missing"))
+  expect_equal(out$variable, c("A", "B", "Yes", "NA", "C", "Yes", NA,
+                               "D", "Yes", "Missing"))
+
+  ct = crosstable(tibble(x = rep(c("Yes", "Total"), 5)), percent_pattern = "{n}")
+  expect_equal(ct_compact(ct, collapse = "Yes")$value, "5")
+})
+
+test_that("Collapse handles numeric header labels", {
+  df = tibble(id = c(1, 1, 2), label = c(10, 10, 20),
+              variable = c(0, 1, 0), value = c(6, 4, 10))
+  out = ct_compact(df, name_from = "label", id_from = "id", collapse = 1)
+  expect_equal(out$variable, c("10", "20", "0"))
+  expect_equal(out$value, c(4, NA_real_, 10))
 })
 
 test_that("Collapse rejects multiple candidates within the same group", {
