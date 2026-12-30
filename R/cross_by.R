@@ -26,7 +26,8 @@ cross_by = function(data_x, data_y, funs, funs_arg, percent_pattern, total, perc
 
   rtn_tbl = imap(data_x, ~{
     if(is.period(.x)){
-      .x = as.numeric(.x) %>% copy_label_from(.x) %>% structure(is_period=TRUE)
+      seconds = if(inherits(.x, "difftime")) as.numeric(.x, units="secs") else as.numeric(.x)
+      .x = seconds %>% copy_label_from(.x) %>% structure(is_period=TRUE)
     }
 
     if(anyNA(.x) && "NA" %in% .x) {
@@ -51,6 +52,8 @@ cross_by = function(data_x, data_y, funs, funs_arg, percent_pattern, total, perc
         data_y = data_y %>% filter(cc)
       }
     }
+
+    if(isTRUE(attr(.x, "is_period"))) attr(data_x[[.y]], "is_period") = TRUE
 
     if(is.list(.x)){
       rtn=NULL

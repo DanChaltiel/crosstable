@@ -427,6 +427,7 @@ attributes_from = function(x, y, replace=FALSE, verbose=FALSE){
 #' Computes the standard deviation of a date/datetime with the appropriate unit
 #'
 #' @param x a Date or Posix time
+#' @param na.rm whether to exclude missing values
 #' @param date_unit one of `c("auto", "seconds", "minutes", "hours", "days", "months", "years")`. `"auto"` will set it to the highest time unit, but it can differ in grouped analysis.
 #'
 #' @keywords internal
@@ -439,21 +440,21 @@ attributes_from = function(x, y, replace=FALSE, verbose=FALSE){
 #' sd_date(as.POSIXct(mtcars2$hp_date))
 #' sd_date(mtcars2$hp_date, date_unit="days")
 #' sd_date(mtcars2$qsec_posix)
-sd_date = function(x, date_unit=c("auto", "seconds", "minutes", "hours", "days", "months", "years")){
+sd_date = function(x, date_unit=c("auto", "seconds", "minutes", "hours", "days", "months", "years"),
+                   na.rm=TRUE){
   assert(is.date(x))
-  unit=match.arg(date_unit)
-  if(inherits(x, "Date")) x = as.numeric(x) * 3600 * 24 #days to seconds
-  x_sd = sd(x, na.rm=TRUE)
-  limits = c("seconds"=-Inf, "minutes"=60, "hours"=3600,
-             "days"=3600*24, "months"=3600*24*365/12, "years"=3600*24*365)
-  if(unit=="auto"){
-    lim = limits[x_sd>limits][length(limits[x_sd>limits])]
-  } else {
-    lim = limits[unit][length(limits[unit])]
-  }
-  rtn =sd(as.numeric(x)/lim, na.rm=TRUE)
+  unit = match.arg(date_unit)
+  x_sd = sd(as.numeric(x), na.rm=na.rm)
+  if(inherits(x, "Date")) x_sd = x_sd * 86400
 
-  list(value=rtn, unit=names(lim))
+  limits = c(seconds=1, minutes=60, hours=3600,
+             days=86400, months=86400*365/12, years=86400*365)
+  if(unit=="auto"){
+    if(is.na(x_sd)) return(list(value=x_sd, unit=""))
+    unit = names(limits)[max(1, sum(x_sd >= limits))]
+  }
+
+  list(value=x_sd/limits[[unit]], unit=unit)
 }
 
 

@@ -5,6 +5,8 @@ Crosstables for descriptive analyses. See documentation at <https://danchaltiel.
 
 #### Bug fixes and improvements
 
+-   Fix date and datetime standard deviations, respect missing-value handling, and preserve consistent duration units in grouped and ungrouped summaries. (#151)
+
 -   Report actual correlation confidence levels and accurate exact/approximate test method labels; respect test display options for correlations. (#147, #148)
 
 -   Preserve existing documents in `write_and_open()` if writing or replacing the file fails. (#137)

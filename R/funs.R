@@ -257,10 +257,9 @@ meansd = function(x, na.rm = TRUE, dig = 2, ...) {
       date_unit=list(...)$date_unit
     else
       date_unit="auto"
-    std = sd_date(x, date_unit)
-    std = std$value %>%
-      format_fixed(digits=dig, is_period=is_period, ...) %>%
-      paste(std$unit)
+    date_sd = sd_date(x, date_unit, na.rm=na.rm)
+    std = format_fixed(date_sd$value, digits=dig, is_period=is_period, ...)
+    if(nzchar(date_sd$unit)) std = paste(std, date_sd$unit)
   } else {
     std = sd(x, na.rm=na.rm) %>%
       format_fixed(digits=dig, is_period=is_period, ...)

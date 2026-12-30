@@ -111,9 +111,14 @@ summarize_numeric_factor = function(x, by, funs, funs_arg, showNA, total,
     by_filter = !is.na(by)
   }
 
-  by(x[by_filter], by[by_filter], summarize_numeric_single, funs=funs, funs_arg=funs_arg) %>%
+  summarize_group = function(values){
+    attr(values, "is_period") = attr(x, "is_period")
+    summarize_numeric_single(values, funs=funs, funs_arg=funs_arg)
+  }
+
+  by(x[by_filter], by[by_filter], summarize_group) %>%
     imap(~{
-      if(is.null(.x)) .x=summarize_numeric_single(numeric(0), funs=funs, funs_arg=funs_arg)
+      if(is.null(.x)) .x=summarize_group(numeric(0))
       mutate(.x, by=.y, .before=1)
     }) %>%
     list_rbind() %>%
