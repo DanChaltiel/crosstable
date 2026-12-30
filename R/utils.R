@@ -369,8 +369,8 @@ validate_percent_pattern = function(margin, percent_pattern,
   } else if(length(percent_pattern)==1){
     percent_pattern = list(
       body=percent_pattern,
-      total_row="{n} ({p_col})",
-      total_col="{n} ({p_row})",
+      total_row="{n} ({p_row})",
+      total_col="{n} ({p_col})",
       total_all="{n} ({p_tot})"
     )
   }

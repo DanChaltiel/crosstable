@@ -95,13 +95,15 @@ crosstable(mtcars3, cyl, by=vs, total=TRUE,
   as_flextable()
 ```
 
-Indeed, you cannot have the same pattern for totals. For instance, the proportion relative to the row would not make sense in the context of the entire row itself.
+The same variables retain their meaning in totals. For example, in the total row, `p_col` is 100% for non-empty groups, while `p_row` is the proportion of each group in the total population. Conversely, in the total column, `p_row` is 100% for non-empty categories, while `p_col` is the proportion of each category. This also applies to an unstratified table, which has a single column.
+
+Total rows describe `by` regardless of missing values in the described variable, and total columns describe the described variable regardless of missing values in `by`. With `showNA="no"`, only complete cases are retained. The default patterns use `p_row` in the total row and `p_col` in the total column.
 
 To get control over the `percent_pattern` in totals, you have to pass a list with names `body`, `total_row`, `total_col`, and `total_all`:
 
 ```{r Proportions in totals 2}
 pp = list(body="N={n}, p={p_tot} ({n}/{n_tot})", 
-          total_row="N={n} p=({p_col})", 
+          total_row="N={n} p=({p_row})", 
           total_col="{n}", total_all="Total={n}")
 crosstable(mtcars3, cyl, by=vs, total=TRUE, 
            percent_pattern=pp) %>% 

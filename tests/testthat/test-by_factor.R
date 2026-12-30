@@ -147,47 +147,70 @@ test_that("Percent pattern", {
 })
 
 
-test_that("Total-row column proportions use the overall denominator", {
+test_that("Categorical margins use their own denominators and Wilson intervals", {
   df = tibble(
     x = factor(rep(c("Yes", "No"), 5)),
     group = factor(rep(c("A", "B"), c(2, 8)), levels=c("A", "B", "C"))
   )
-  pattern = "{n}/{n_col} = {p_col} [{p_col_inf}; {p_col_sup}]"
+  pattern = "{n}/{n_row} [{p_row_inf}; {p_row_sup}] | {n}/{n_col} [{p_col_inf}; {p_col_sup}] | {n}/{n_tot} [{p_tot_inf}; {p_tot_sup}]"
   ct = crosstable(df, x, by=group, total=TRUE, drop_levels=FALSE,
                   percent_digits=2, remove_zero_percent=FALSE,
-                  percent_pattern=list(body=pattern, total_row=pattern))
+                  percent_pattern=list(body=pattern, total_row=pattern,
+                                       total_col=pattern, total_all=pattern))
+
+  expected = function(n, denominator) {
+    if (denominator==0) return("0/0 [NaN; NaN]")
+    ci = suppressWarnings(prop.test(n, denominator, correct=FALSE)$conf.int)
+    ci = format_fixed(ci, digits=2, percent=TRUE)
+    as.character(glue::glue("{n}/{denominator} [{ci[1]}; {ci[2]}]"))
+  }
+  expect_cell = function(cell, n, n_row, n_col, n_tot) {
+    row = expected(n, n_row)
+    col = expected(n, n_col)
+    tot = expected(n, n_tot)
+    expect_equal(cell, as.character(glue::glue("{row} | {col} | {tot}")))
+  }
+
   row = ct %>% filter(variable=="Total")
-
-  expect_equal(row$A, "2/10 = 20.00% [5.67%; 50.98%]")
-  expect_equal(row$B, "8/10 = 80.00% [49.02%; 94.33%]")
-  expect_equal(row$C, "0/10 = 0% [0%; 27.75%]")
-
   for (g in c("A", "B", "C")) {
     n = sum(df$group==g)
-    ci = suppressWarnings(prop.test(n, nrow(df), correct=FALSE)$conf.int)
-    expected = paste0(format_fixed(ci, digits=2, percent=TRUE), collapse="; ")
-    expect_true(endsWith(row[[g]], glue::glue("[{expected}]")))
+    expect_cell(row[[g]], n, 10, n, 10)
   }
+  yes = ct %>% filter(variable=="Yes")
+  expect_cell(yes$A, 1, 5, 2, 10)
+  expect_cell(yes$Total, 5, 5, 10, 10)
+  expect_cell(row$Total, 10, 10, 10, 10)
+
+  single = crosstable(df, x, percent_digits=2, percent_pattern=pattern)
+  expect_cell(single$value[single$variable=="Yes"], 5, 5, 10, 10)
 })
 
-test_that("Total-row column confidence intervals include missing values when requested", {
+test_that("Categorical margins preserve missing-value conventions", {
   df = tibble(
     x = factor(c("Yes", "No", NA, "Yes", "No", "Yes", NA, "No", "Yes", "No")),
     group = factor(c("A", "A", "A", "B", "B", "B", "B", "B", NA, NA))
   )
-  pattern = "{n}/{n_col_na} = {p_col_na} [{p_col_na_inf}; {p_col_na_sup}]"
+  pattern = "{n}/{n_row_na} [{p_row_na_inf}; {p_row_na_sup}] | {n}/{n_col_na} [{p_col_na_inf}; {p_col_na_sup}]"
   ct = crosstable(df, x, by=group, total=TRUE, showNA="ifany",
                   percent_digits=2, remove_zero_percent=FALSE,
-                  percent_pattern=list(total_row=pattern))
-  row = ct %>% filter(variable=="Total")
+                  percent_pattern=list(total_row=pattern, total_col=pattern))
 
+  expected = function(n, denominator) {
+    ci = suppressWarnings(prop.test(n, denominator, correct=FALSE)$conf.int)
+    ci = format_fixed(ci, digits=2, percent=TRUE)
+    as.character(glue::glue("{n}/{denominator} [{ci[1]}; {ci[2]}]"))
+  }
+  row = ct %>% filter(variable=="Total")
   for (g in c("A", "B")) {
     n = sum(df$group==g, na.rm=TRUE)
-    ci = suppressWarnings(prop.test(n, nrow(df), correct=FALSE)$conf.int)
-    p = format_fixed(n/nrow(df), digits=2, percent=TRUE)
-    bounds = paste0(format_fixed(ci, digits=2, percent=TRUE), collapse="; ")
-    expect_equal(row[[g]], as.character(glue::glue("{n}/{nrow(df)} = {p} [{bounds}]")))
+    row_ci = expected(n, 10)
+    col_ci = expected(n, n)
+    expect_equal(row[[g]], as.character(glue::glue("{row_ci} | {col_ci}")))
   }
+  yes = ct %>% filter(variable=="Yes")
+  row_ci = expected(4, 4)
+  col_ci = expected(4, 10)
+  expect_equal(yes$Total, as.character(glue::glue("{row_ci} | {col_ci}")))
 })
 
 test_that("Percent pattern - Ultimate", {
