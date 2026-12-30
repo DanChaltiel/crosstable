@@ -50,37 +50,39 @@ summarize_survival_single = function(surv, times, digits, followup, showNA="ifan
   missing = is.na(surv)
   n_na = sum(missing)
   surv = surv[!missing]
+  show_missing = showNA=="always" || (showNA=="ifany" && n_na>0)
 
-  if(nrow(surv)>0){
-    fit = survival::survfit(surv~1)
-    if(is.null(times)) times = fit$time
+  if(nrow(surv)==0){
+    times = sort(unique(times), na.last=TRUE)
+    variables = c(as.character(glue("t={as.character(times)}")),
+                  if(followup) "Median follow up [min ; max]",
+                  "Median survival")
+    rtn = tibble(variable=variables, value=NA_character_)
+    if(show_missing){
+      rtn = rbind(rtn, c("NA", as.character(n_na)))
+    }
+    return(rtn)
   }
+
+  fit = survival::survfit(surv~1)
+  if(is.null(times)) times = fit$time
   times = sort(unique(times), na.last=TRUE)
-  if(nrow(surv)>0){
-    x = summary(fit, times=times, extend=TRUE)
-    x$surv[x$n.risk == 0 & x$surv > 0] = NA_real_
-    counts = glue("{surv} ({event}/{risk})", surv=format_fixed(x$surv, digits),
-                  event=x$n.event, risk=x$n.risk)
-    median = x$table["median"]
-  } else {
-    counts = rep(NA_character_, length(times))
-    median = NA_real_
-  }
-  rtn = tibble(variable=if(length(times)) paste0("t=", times) else character(),
+
+  x = summary(fit, times=times, extend=TRUE)
+  x$surv[x$n.risk == 0 & x$surv > 0] = NA_real_
+  counts = glue("{surv} ({event}/{risk})", surv=format_fixed(x$surv, digits),
+                event=x$n.event, risk=x$n.risk)
+  rtn = tibble(variable=as.character(glue("t={times}")),
                value=as.character(counts))
 
   if(followup){
-    if(nrow(surv)>0){
-      fit_fu = survival::survfit(.reverse_surv(surv)~1)
-      median_fu = summary(fit_fu)$table["median"]
-      suiv = .format_followup(surv, median_fu, digits)
-    } else {
-      suiv = NA_character_
-    }
+    fit_fu = survival::survfit(.reverse_surv(surv)~1)
+    median_fu = summary(fit_fu)$table["median"]
+    suiv = .format_followup(surv, median_fu, digits)
     rtn = rbind(rtn, c("Median follow up [min ; max]", suiv))
   }
-  rtn = rbind(rtn, c("Median survival", as.character(median)))
-  if(showNA=="always" || (showNA=="ifany" && n_na>0)){
+  rtn = rbind(rtn, c("Median survival", as.character(x$table["median"])))
+  if(show_missing){
     rtn = rbind(rtn, c("NA", as.character(n_na)))
   }
   rtn
@@ -127,7 +129,7 @@ summarize_survival_by = function(surv, by, times, followup, total, digits, showN
   show_missing = showNA=="always" || (showNA=="ifany" && anyNA(surv))
   showNA_x = if(show_missing) "always" else "no"
 
-  rtn = tibble(variable=c(if(length(times)) paste0("t=", times) else character(),
+  rtn = tibble(variable=c(as.character(glue("t={as.character(times)}")),
                           if(followup) "Median follow up [min ; max]",
                           "Median survival", if(show_missing) "NA"))
   groups = if(is.factor(by2)) levels(droplevels(by2)) else sort(unique(by2))

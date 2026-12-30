@@ -48,10 +48,8 @@ cross_by = function(data_x, data_y, funs, funs_arg, percent_pattern, total, perc
       }
     }
 
-    if(is.Surv(.x) && !identical(attr(.x, "type"), "right")){
-      errors[[.y]] = data.frame(name=.y, class=glue("Surv, type={attr(.x, 'type')}"))
-      return(NULL)
-    } else if(is.list(.x)){
+    unsupported_surv = is.Surv(.x) && attr(.x, "type") != "right"
+    if(is.list(.x) || unsupported_surv){
       rtn=NULL
     } else if(is.numeric.and.not.surv(.x) || is.date(.x) || is.period(.x)){
       rtn=cross_numeric(data_x[.y], data_y, funs=funs, funs_arg=funs_arg,
@@ -71,7 +69,11 @@ cross_by = function(data_x, data_y, funs, funs_arg, percent_pattern, total, perc
       rtn=NULL
     }
     if(is.null(rtn)){
-      errors[[.y]] = data.frame(name=.y, class=paste_classes(.x))
+      x_class = paste_classes(.x)
+      if(unsupported_surv){
+        x_class = glue("Surv, type={attr(.x, 'type')}")
+      }
+      errors[[.y]] = data.frame(name=.y, class=x_class)
     }
 
     rtn
