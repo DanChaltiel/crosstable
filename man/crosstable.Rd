@@ -102,7 +102,7 @@ The \code{percent_pattern} argument is very powerful but can be difficult to und
 \item For each variable, a version including missing values in the total is proposed as \code{{n_xxx_na}} or \code{{p_xxx_na}}.
 \item For each proportion, a confidence interval is also calculated using \href{https://en.wikipedia.org/wiki/Binomial_proportion_confidence_interval#Wilson_score_interval}{Wilson score} and can be expressed as \code{{p_xxx_inf}} and \code{{p_xxx_sup}}. See examples for practical applications.
 \item Alternatively, \code{percent_pattern} can be a list of characters with names \code{body}, \code{total_row}, \code{total_col}, and \code{total_all} to also control the pattern in other parts of the crosstable than the body.
-The row, column and table denominators retain their meaning in totals and unstratified tables. Total rows describe the distribution of \code{by} (regardless of missing values in the described variable), and total columns describe the distribution of the described variable (regardless of missing values in \code{by}), within the selected population. By default, total rows use \code{{p_row}} and total columns use \code{{p_col}}.
+The row, column and table denominators retain their meaning in totals of stratified tables. Without \code{by}, row proportions retain their historical definition and equal column proportions. Total rows describe the distribution of \code{by} (regardless of missing values in the described variable), and total columns describe the distribution of the described variable (regardless of missing values in \code{by}), within the selected population. By default, total rows use \code{{p_row}} and total columns use \code{{p_col}}.
 }
 }
 

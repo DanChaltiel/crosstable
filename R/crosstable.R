@@ -46,7 +46,7 @@ crosstable_caller = rlang::env()
 #' * For each variable, a version including missing values in the total is proposed as `{n_xxx_na}` or `{p_xxx_na}`.
 #' * For each proportion, a confidence interval is also calculated using [Wilson score](https://en.wikipedia.org/wiki/Binomial_proportion_confidence_interval#Wilson_score_interval) and can be expressed as `{p_xxx_inf}` and `{p_xxx_sup}`. See examples for practical applications.
 #' * Alternatively, `percent_pattern` can be a list of characters with names `body`, `total_row`, `total_col`, and `total_all` to also control the pattern in other parts of the crosstable than the body.
-#'   The row, column and table denominators retain their meaning in totals and unstratified tables. Total rows describe the distribution of `by` (regardless of missing values in the described variable), and total columns describe the distribution of the described variable (regardless of missing values in `by`), within the selected population. By default, total rows use `{p_row}` and total columns use `{p_col}`.
+#'   The row, column and table denominators retain their meaning in totals of stratified tables. Without `by`, row proportions retain their historical definition and equal column proportions. Total rows describe the distribution of `by` (regardless of missing values in the described variable), and total columns describe the distribution of the described variable (regardless of missing values in `by`), within the selected population. By default, total rows use `{p_row}` and total columns use `{p_col}`.
 #'
 #' @author Dan Chaltiel
 #' @export

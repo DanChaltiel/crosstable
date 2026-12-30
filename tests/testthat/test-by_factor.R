@@ -182,7 +182,7 @@ test_that("Categorical margins use their own denominators and Wilson intervals",
   expect_cell(row$Total, 10, 10, 10, 10)
 
   single = crosstable(df, x, percent_digits=2, percent_pattern=pattern)
-  expect_cell(single$value[single$variable=="Yes"], 5, 5, 10, 10)
+  expect_cell(single$value[single$variable=="Yes"], 5, 10, 10, 10)
 })
 
 test_that("Categorical margins preserve missing-value conventions", {

@@ -53,7 +53,7 @@ cross_categorical=function(data_x, data_y, showNA, total, label, percent_digits,
 #' @keywords internal
 #' @noRd
 summarize_categorical_single = function(x, showNA, total, digits, percent_pattern,
-                                        remove_zero_percent=NULL){
+                                        remove_zero_percent=NULL, is_total_col=FALSE){
   tbd = x %>% 
     fct_na_value_to_level() %>% 
     fct_count() %>%
@@ -68,9 +68,10 @@ summarize_categorical_single = function(x, showNA, total, digits, percent_patter
   rtn = tbd %>%
     mutate(
       n_col=sum(.data$n[!is.na(.data$x)], na.rm=TRUE),
-      n_row=.data$n, n_tot=.data$n_col,
+      # Keep the historical row denominator in unstratified tables.
+      n_row=if(is_total_col) .data$n else .data$n_col, n_tot=.data$n_col,
       n_col_na=sum(.data$n, na.rm=TRUE),
-      n_row_na=.data$n, n_tot_na=.data$n_col_na,
+      n_row_na=if(is_total_col) .data$n else .data$n_col_na, n_tot_na=.data$n_col_na,
       p_col=.data$n/.data$n_col,
       p_row=.data$n/.data$n_row, p_tot=.data$n/.data$n_tot,
       p_col_na=.data$n/.data$n_col_na,
@@ -232,7 +233,8 @@ summarize_categorical_by = function(x, by,
     percent_pattern2$body=percent_pattern$total_col
     # if(any_p && !any_pcol_ci) percent_pattern2="{n} ({p_col})"
     .total = summarize_categorical_single(x=x, showNA=showNA, total=total,
-                                          digits=digits, percent_pattern=percent_pattern2)$value
+                                          digits=digits, percent_pattern=percent_pattern2,
+                                          is_total_col=TRUE)$value
   }
   if(effect) {
     e = effect_args$effect_tabular(x, by, effect_args$conf_level)
