@@ -69,7 +69,7 @@ crosstable(
 \code{POSIXt} vectors. See \link{strptime} for formats. Can be set globally
 with \code{crosstable_options(date_format = ...)}}
 
-\item{times}{When using formula with \code{\link[survival:Surv]{survival::Surv()}} objects, which times to summarize.}
+\item{times}{When using formula with \code{\link[survival:Surv]{survival::Surv()}} objects, which times to summarize. Times are sorted and duplicates are removed. Positive survival estimates beyond the last observed time in each group are reported as NA; event and risk counts are retained.}
 
 \item{followup}{When using formula with \code{\link[survival:Surv]{survival::Surv()}} objects, whether to display follow-up time.}
 
