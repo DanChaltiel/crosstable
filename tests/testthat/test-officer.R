@@ -325,13 +325,17 @@ test_that("Officers warnings and errors", {
 
 
 test_that("openxlsx is working", {
+  skip_if_not_installed("openxlsx")
   set.seed(1234)
 
   #by=NULL
   x1=crosstable(mtcars2, c(mpg, vs, gear), total=TRUE, test=TRUE)
   wb1=as_workbook(x1, keep_id=FALSE)
   wb2=as_workbook(x1, keep_id=TRUE)
-  expect_true(TRUE)
+  expect_equal(names(wb1), "crosstable")
+  expect_equal(names(wb2), "crosstable")
+  expect_true(".id" %in% names(openxlsx::readWorkbook(wb2, startRow=2)))
+  expect_false(".id" %in% names(openxlsx::readWorkbook(wb1, startRow=2)))
 
   #by=cyl
   x2=crosstable(mtcars2, c(mpg, vs, gear), by=cyl, total=TRUE, test=TRUE)
@@ -344,6 +348,7 @@ test_that("openxlsx is working", {
 
   xl=list("with by"=x2, noby=x1, x3)
   wb6=as_workbook(xl)
+  expect_equal(names(wb6), c("with by", "noby", "noname1"))
 
   if(!is_testing()){
     openxlsx::saveWorkbook(wb1, file = "tests/testthat/xlsx/test_openxlsx1.xlsx", overwrite = TRUE)
@@ -353,6 +358,24 @@ test_that("openxlsx is working", {
     openxlsx::saveWorkbook(wb5, file = "tests/testthat/xlsx/test_openxlsx5.xlsx", overwrite = TRUE)
     openxlsx::saveWorkbook(wb6, file = "tests/testthat/xlsx/test_openxlsx6.xlsx", overwrite = TRUE)
   }
+})
+
+
+test_that("workbook input handling", {
+  skip_if_not_installed("openxlsx")
+  ct = crosstable(mtcars2, mpg)
+
+  expect_equal(names(as_workbook(list(ct, ct))), c("noname1", "noname2"))
+  expect_equal(names(as_workbook(list(foo=ct, bar=ct))), c("foo", "bar"))
+  expect_error(as_workbook(42), "crosstable")
+  expect_error(as_workbook(list(ct, 42)), "crosstable")
+})
+
+test_that("Excel preview works", {
+  skip_if_not_installed("openxlsx")
+  skip_if(interactive())
+  ct = crosstable(mtcars2, mpg)
+  expect_null(peek(ct, docx=FALSE, keep_id=TRUE))
 })
 
 

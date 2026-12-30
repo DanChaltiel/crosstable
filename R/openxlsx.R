@@ -14,7 +14,8 @@
 #' @export
 #' @importFrom checkmate assert_class vname
 #' @importFrom cli cli_warn
-#' @importFrom rlang check_installed
+#' @importFrom rlang check_installed names2
+#' @importFrom glue glue
 #'
 #' @examples
 #' library(openxlsx)
@@ -38,7 +39,7 @@ as_workbook = function(x, show_test_name=TRUE,
                        ...){
   check_installed("openxlsx", reason="for function `as_workbook()` to work.")
 
-  if(!inherits(x, "list")){
+  if(!is.list(x) || is.data.frame(x)){
     x=list("crosstable"=x)
   }
   wb = openxlsx::createWorkbook()
@@ -46,12 +47,12 @@ as_workbook = function(x, show_test_name=TRUE,
 
   for(i in seq_along(x)) {
     .x=x[[i]]
-    .name=names(x[i])
+    .name=names2(x)[i]
     if(.name==""){
-      .name = paste0("noname", unnamed)
+      .name = glue("noname{unnamed}")
       unnamed = unnamed + 1
     }
-    assert_class(.x, "crosstable", .var.name=vname(ct))
+    assert_class(.x, "crosstable", .var.name=glue("x[[{i}]]"))
     if(inherits(.x, "compacted_crosstable")) {
       cli_warn(c("{.fun as_workbook} is not implemented for compacted crosstable yet.",
                  i="Sheet: {.name}"),
