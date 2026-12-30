@@ -40,8 +40,11 @@ test_that("Options work", {
                                       percent_pattern="{n}", crosstable_percent_pattern="error"),
                    class="crosstable_dupl_option_warning")
     #unknown options
-    expect_warning(crosstable_options(foo="bar", bar="foo"),
+    rlang::local_options(crosstable_foo=NULL, crosstable_bar=NULL)
+    expect_warning(crosstable_options(foo="bar", crosstable_bar="foo"),
                    class="crosstable_unknown_option_warning")
+    expect_null(getOption("crosstable_foo"))
+    expect_null(getOption("crosstable_bar"))
 
     x=crosstable_peek_options()
     expect_mapequal(x, list(crosstable_remove_zero_percent = TRUE, crosstable_wrap_id=50,
