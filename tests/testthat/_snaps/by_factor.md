@@ -18,7 +18,7 @@
       11 surv Dummy survival (disp/am)             t=0       1.00 (0/9)      1.00 (0/15)       1.00 (0/8)
       12 surv Dummy survival (disp/am)           t=100       0.44 (5/4)      1.00 (0/15)       1.00 (0/8)
       13 surv Dummy survival (disp/am)           t=200       0.17 (2/1)      0.73 (4/11)       1.00 (0/4)
-      14 surv Dummy survival (disp/am)           t=400       0.17 (0/0)       0.52 (2/4)       1.00 (0/0)
+      14 surv Dummy survival (disp/am)           t=400         NA (0/0)       0.52 (2/4)         NA (0/0)
       15 surv Dummy survival (disp/am) Median survival             95.1             <NA>             <NA>
     Code
       x1 = crosstable(mtcars3, c(am, mpg, cyl, surv), by = vs, showNA = "no", times = c(0, 100, 200, 400))
@@ -37,7 +37,7 @@
       10 surv Dummy survival (disp/am)             t=0       1.00 (0/9)      1.00 (0/15)
       11 surv Dummy survival (disp/am)           t=100       0.44 (5/4)      1.00 (0/15)
       12 surv Dummy survival (disp/am)           t=200       0.17 (2/1)      0.73 (4/11)
-      13 surv Dummy survival (disp/am)           t=400       0.17 (0/0)       0.52 (2/4)
+      13 surv Dummy survival (disp/am)           t=400         NA (0/0)       0.52 (2/4)
       14 surv Dummy survival (disp/am) Median survival             95.1             <NA>
     Code
       x2 = crosstable(mtcars3, c(am, mpg, cyl, surv), by = vs, showNA = "ifany", times = c(0, 100, 200, 400))
@@ -57,7 +57,7 @@
       11 surv Dummy survival (disp/am)             t=0       1.00 (0/9)      1.00 (0/15)       1.00 (0/8)
       12 surv Dummy survival (disp/am)           t=100       0.44 (5/4)      1.00 (0/15)       1.00 (0/8)
       13 surv Dummy survival (disp/am)           t=200       0.17 (2/1)      0.73 (4/11)       1.00 (0/4)
-      14 surv Dummy survival (disp/am)           t=400       0.17 (0/0)       0.52 (2/4)       1.00 (0/0)
+      14 surv Dummy survival (disp/am)           t=400         NA (0/0)       0.52 (2/4)         NA (0/0)
       15 surv Dummy survival (disp/am) Median survival             95.1             <NA>             <NA>
     Code
       x3 = crosstable(mtcars3, c(am, mpg, cyl, surv), by = vs, showNA = "always", times = c(0, 100, 200, 400))
@@ -78,7 +78,7 @@
       12 surv Dummy survival (disp/am)             t=0       1.00 (0/9)      1.00 (0/15)       1.00 (0/8)
       13 surv Dummy survival (disp/am)           t=100       0.44 (5/4)      1.00 (0/15)       1.00 (0/8)
       14 surv Dummy survival (disp/am)           t=200       0.17 (2/1)      0.73 (4/11)       1.00 (0/4)
-      15 surv Dummy survival (disp/am)           t=400       0.17 (0/0)       0.52 (2/4)       1.00 (0/0)
+      15 surv Dummy survival (disp/am)           t=400         NA (0/0)       0.52 (2/4)         NA (0/0)
       16 surv Dummy survival (disp/am) Median survival             95.1             <NA>             <NA>
 
 # showNA without NA in by
@@ -186,7 +186,7 @@
       11 surv Dummy survival (disp/am)             t=0       1.00 (0/9)      1.00 (0/15)       1.00 (0/8)
       12 surv Dummy survival (disp/am)           t=100       0.44 (5/4)      1.00 (0/15)       1.00 (0/8)
       13 surv Dummy survival (disp/am)           t=200       0.17 (2/1)      0.73 (4/11)       1.00 (0/4)
-      14 surv Dummy survival (disp/am)           t=400       0.17 (0/0)       0.52 (2/4)       1.00 (0/0)
+      14 surv Dummy survival (disp/am)           t=400         NA (0/0)       0.52 (2/4)         NA (0/0)
       15 surv Dummy survival (disp/am) Median survival             95.1             <NA>             <NA>
     Code
       x1 = crosstable(mtcars3, c(am, mpg, cyl, surv), by = vs, total = "none", times = c(0, 100, 200, 400))
@@ -206,7 +206,7 @@
       11 surv Dummy survival (disp/am)             t=0       1.00 (0/9)      1.00 (0/15)       1.00 (0/8)
       12 surv Dummy survival (disp/am)           t=100       0.44 (5/4)      1.00 (0/15)       1.00 (0/8)
       13 surv Dummy survival (disp/am)           t=200       0.17 (2/1)      0.73 (4/11)       1.00 (0/4)
-      14 surv Dummy survival (disp/am)           t=400       0.17 (0/0)       0.52 (2/4)       1.00 (0/0)
+      14 surv Dummy survival (disp/am)           t=400         NA (0/0)       0.52 (2/4)         NA (0/0)
       15 surv Dummy survival (disp/am) Median survival             95.1             <NA>             <NA>
     Code
       x2 = crosstable(mtcars3, c(am, mpg, cyl, surv), by = vs, total = "row", times = c(0, 100, 200, 400))
@@ -226,7 +226,7 @@
       11 surv Dummy survival (disp/am)             t=0       1.00 (0/9)      1.00 (0/15)       1.00 (0/8)      1.00 (0/32)
       12 surv Dummy survival (disp/am)           t=100       0.44 (5/4)      1.00 (0/15)       1.00 (0/8)      0.84 (5/27)
       13 surv Dummy survival (disp/am)           t=200       0.17 (2/1)      0.73 (4/11)       1.00 (0/4)      0.64 (6/16)
-      14 surv Dummy survival (disp/am)           t=400       0.17 (0/0)       0.52 (2/4)       1.00 (0/0)       0.50 (2/4)
+      14 surv Dummy survival (disp/am)           t=400         NA (0/0)       0.52 (2/4)         NA (0/0)       0.50 (2/4)
       15 surv Dummy survival (disp/am) Median survival             95.1             <NA>             <NA>             <NA>
     Code
       x3 = crosstable(mtcars3, c(am, mpg, cyl, surv), by = vs, total = "col", times = c(0, 100, 200, 400))
@@ -248,7 +248,7 @@
       13 surv Dummy survival (disp/am)             t=0       1.00 (0/9)      1.00 (0/15)       1.00 (0/8)
       14 surv Dummy survival (disp/am)           t=100       0.44 (5/4)      1.00 (0/15)       1.00 (0/8)
       15 surv Dummy survival (disp/am)           t=200       0.17 (2/1)      0.73 (4/11)       1.00 (0/4)
-      16 surv Dummy survival (disp/am)           t=400       0.17 (0/0)       0.52 (2/4)       1.00 (0/0)
+      16 surv Dummy survival (disp/am)           t=400         NA (0/0)       0.52 (2/4)         NA (0/0)
       17 surv Dummy survival (disp/am) Median survival             95.1             <NA>             <NA>
     Code
       x4 = crosstable(mtcars3, c(am, mpg, cyl, surv), by = vs, total = "both", times = c(0, 100, 200, 400))
@@ -270,7 +270,7 @@
       13 surv Dummy survival (disp/am)             t=0       1.00 (0/9)      1.00 (0/15)       1.00 (0/8)      1.00 (0/32)
       14 surv Dummy survival (disp/am)           t=100       0.44 (5/4)      1.00 (0/15)       1.00 (0/8)      0.84 (5/27)
       15 surv Dummy survival (disp/am)           t=200       0.17 (2/1)      0.73 (4/11)       1.00 (0/4)      0.64 (6/16)
-      16 surv Dummy survival (disp/am)           t=400       0.17 (0/0)       0.52 (2/4)       1.00 (0/0)       0.50 (2/4)
+      16 surv Dummy survival (disp/am)           t=400         NA (0/0)       0.52 (2/4)         NA (0/0)       0.50 (2/4)
       17 surv Dummy survival (disp/am) Median survival             95.1             <NA>             <NA>             <NA>
 
 # Margins without totals
@@ -672,10 +672,10 @@
       31 surv Dummy survival (disp/am)           t=350       0.47 (0/6)       1.00 (0/2)
       32 surv Dummy survival (disp/am)           t=351       0.38 (1/5)       1.00 (0/2)
       33 surv Dummy survival (disp/am)           t=360       0.38 (0/4)       1.00 (0/2)
-      34 surv Dummy survival (disp/am)           t=400       0.38 (0/4)       1.00 (0/0)
-      35 surv Dummy survival (disp/am)           t=440       0.38 (0/3)       1.00 (0/0)
-      36 surv Dummy survival (disp/am)           t=460       0.38 (0/2)       1.00 (0/0)
-      37 surv Dummy survival (disp/am)           t=472       0.38 (0/1)       1.00 (0/0)
+      34 surv Dummy survival (disp/am)           t=400       0.38 (0/4)         NA (0/0)
+      35 surv Dummy survival (disp/am)           t=440       0.38 (0/3)         NA (0/0)
+      36 surv Dummy survival (disp/am)           t=460       0.38 (0/2)         NA (0/0)
+      37 surv Dummy survival (disp/am)           t=472       0.38 (0/1)         NA (0/0)
       38 surv Dummy survival (disp/am) Median survival              301             <NA>
     Code
       x3 = crosstable(mtcars3, c(am, mpg, cyl, surv), by = dummy2, showNA = FALSE)
@@ -791,7 +791,7 @@
       14      dummy                              dummy                        dummy                                                   15 (46.88%)             0 (0%)                                                    4 (12.50%)                                                    8 (25.00%)           0 (0%)                                                    5 (15.63%)                                                     32 (100%)
       15      dummy                              dummy                        Total                                                   15 (46.88%)             0 (0%)                                                    4 (12.50%)                                                    8 (25.00%)           0 (0%)                                                    5 (15.63%)                                                     32 (100%)
       16       surv           Dummy survival (disp/am)                        t=100                                                   1.00 (0/15)               <NA>                                                    1.00 (0/4)                                                    0.50 (4/4)             <NA>                                                    0.80 (1/4)                                                   0.84 (5/27)
-      17       surv           Dummy survival (disp/am)                        t=200                                                   1.00 (0/14)               <NA>                                                    1.00 (0/0)                                                       0 (4/0)             <NA>                                                    0.40 (2/2)                                                   0.64 (6/16)
+      17       surv           Dummy survival (disp/am)                        t=200                                                   1.00 (0/14)               <NA>                                                      NA (0/0)                                                       0 (4/0)             <NA>                                                    0.40 (2/2)                                                   0.64 (6/16)
       18       surv           Dummy survival (disp/am) Median follow up [min ; max]                                             318 [120.1 ; 472]               <NA>                                        157.15 [140.8 ; 167.6]                                                NA [Inf ; 160]             <NA>                                                NA [Inf ; 351]                                             304 [120.1 ; 472]
       19       surv           Dummy survival (disp/am)              Median survival                                                          <NA>               <NA>                                                          <NA>                                                          93.5             <NA>                                                           145                                                          <NA>
       20    hp_date                 Some nonsense date                    Min / Max                                       2010-04-08 - 2010-09-03            NA - NA                                       2010-03-04 - 2010-05-04                                       2010-02-22 - 2010-04-21          NA - NA                                       2010-04-02 - 2010-12-02                                       2010-02-22 - 2010-12-02
