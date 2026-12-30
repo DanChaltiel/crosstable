@@ -524,6 +524,9 @@ confint_proportion = function(p, n,
     p3 = 1 + z2/n
     lcl = (p1 - p2)/p3
     ucl = (p1 + p2)/p3
+    # Wilson bounds are exact at zero and one for non-empty samples.
+    lcl[which(p == 0 & n > 0)] = 0
+    ucl[which(p == 1 & n > 0)] = 1
     rtn = data.frame(inf=lcl, sup=ucl)
   } else if(method=="asymptotic"){
     p1 = z*sqrt(p*(1-p)/n)
