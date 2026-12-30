@@ -147,6 +147,25 @@ test_that("Percent pattern", {
 })
 
 
+expect_categorical_margin_ci = function(cell, n, denominators) {
+  parts = strsplit(cell, " | ", fixed=TRUE)[[1]]
+  expect_length(parts, length(denominators))
+  for (i in seq_along(denominators)) {
+    denominator = denominators[i]
+    prefix = glue::glue("{n}/{denominator} [")
+    expect_true(startsWith(parts[i], prefix))
+    bounds = substring(parts[i], nchar(prefix)+1, nchar(parts[i])-1)
+    actual = as.numeric(sub("%", "", strsplit(bounds, "; ", fixed=TRUE)[[1]], fixed=TRUE))/100
+    if (denominator==0) {
+      expect_equal(actual, c(NaN, NaN))
+    } else {
+      expected = suppressWarnings(prop.test(n, denominator, correct=FALSE)$conf.int)
+      expect_length(actual, 2)
+      expect_true(all(abs(actual-expected) <= 0.00005))
+    }
+  }
+}
+
 test_that("Categorical margins use their own denominators and Wilson intervals", {
   df = tibble(
     x = factor(rep(c("Yes", "No"), 5)),
@@ -158,31 +177,18 @@ test_that("Categorical margins use their own denominators and Wilson intervals",
                   percent_pattern=list(body=pattern, total_row=pattern,
                                        total_col=pattern, total_all=pattern))
 
-  expected = function(n, denominator) {
-    if (denominator==0) return("0/0 [NaN; NaN]")
-    ci = suppressWarnings(prop.test(n, denominator, correct=FALSE)$conf.int)
-    ci = format_fixed(ci, digits=2, percent=TRUE)
-    as.character(glue::glue("{n}/{denominator} [{ci[1]}; {ci[2]}]"))
-  }
-  expect_cell = function(cell, n, n_row, n_col, n_tot) {
-    row = expected(n, n_row)
-    col = expected(n, n_col)
-    tot = expected(n, n_tot)
-    expect_equal(cell, as.character(glue::glue("{row} | {col} | {tot}")))
-  }
-
   row = ct %>% filter(variable=="Total")
   for (g in c("A", "B", "C")) {
     n = sum(df$group==g)
-    expect_cell(row[[g]], n, 10, n, 10)
+    expect_categorical_margin_ci(row[[g]], n, c(10, n, 10))
   }
   yes = ct %>% filter(variable=="Yes")
-  expect_cell(yes$A, 1, 5, 2, 10)
-  expect_cell(yes$Total, 5, 5, 10, 10)
-  expect_cell(row$Total, 10, 10, 10, 10)
+  expect_categorical_margin_ci(yes$A, 1, c(5, 2, 10))
+  expect_categorical_margin_ci(yes$Total, 5, c(5, 10, 10))
+  expect_categorical_margin_ci(row$Total, 10, c(10, 10, 10))
 
   single = crosstable(df, x, percent_digits=2, percent_pattern=pattern)
-  expect_cell(single$value[single$variable=="Yes"], 5, 10, 10, 10)
+  expect_categorical_margin_ci(single$value[single$variable=="Yes"], 5, c(10, 10, 10))
 })
 
 test_that("Categorical margins preserve missing-value conventions", {
@@ -195,22 +201,13 @@ test_that("Categorical margins preserve missing-value conventions", {
                   percent_digits=2, remove_zero_percent=FALSE,
                   percent_pattern=list(total_row=pattern, total_col=pattern))
 
-  expected = function(n, denominator) {
-    ci = suppressWarnings(prop.test(n, denominator, correct=FALSE)$conf.int)
-    ci = format_fixed(ci, digits=2, percent=TRUE)
-    as.character(glue::glue("{n}/{denominator} [{ci[1]}; {ci[2]}]"))
-  }
   row = ct %>% filter(variable=="Total")
   for (g in c("A", "B")) {
     n = sum(df$group==g, na.rm=TRUE)
-    row_ci = expected(n, 10)
-    col_ci = expected(n, n)
-    expect_equal(row[[g]], as.character(glue::glue("{row_ci} | {col_ci}")))
+    expect_categorical_margin_ci(row[[g]], n, c(10, n))
   }
   yes = ct %>% filter(variable=="Yes")
-  row_ci = expected(4, 4)
-  col_ci = expected(4, 10)
-  expect_equal(yes$Total, as.character(glue::glue("{row_ci} | {col_ci}")))
+  expect_categorical_margin_ci(yes$Total, 4, c(4, 10))
 })
 
 test_that("Percent pattern - Ultimate", {

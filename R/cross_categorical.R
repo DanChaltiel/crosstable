@@ -68,7 +68,8 @@ summarize_categorical_single = function(x, showNA, total, digits, percent_patter
   rtn = tbd %>%
     mutate(
       n_col=sum(.data$n[!is.na(.data$x)], na.rm=TRUE),
-      # Keep the historical row denominator in unstratified tables.
+      # In total columns, each row is its own denominator.
+      # Without by, row proportions are defined as column proportions.
       n_row=if(is_total_col) .data$n else .data$n_col, n_tot=.data$n_col,
       n_col_na=sum(.data$n, na.rm=TRUE),
       n_row_na=if(is_total_col) .data$n else .data$n_col_na, n_tot_na=.data$n_col_na,
