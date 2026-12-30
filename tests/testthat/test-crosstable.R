@@ -176,3 +176,16 @@ test_that("Difftime effects retain the original unit", {
   expected = crosstable(dat, x, by=by, effect=TRUE, effect_args=effect_args)
   expect_equal(actual$effect, expected$effect)
 })
+
+test_that("Period and hms summaries remain consistent after grouping", {
+  skip_if_not_installed("lubridate")
+  skip_if_not_installed("hms")
+  seconds = rep(c(3600, 7200), 2)
+  dat = tibble(period=lubridate::seconds(seconds), hms=hms::hms(seconds=seconds),
+               by=factor(rep(c("A", "B"), each=2)))
+  single = crosstable(dat, c(period, hms), unique_numeric=0)
+  grouped = crosstable(dat, c(period, hms), by=by, total=TRUE, unique_numeric=0)
+  expect_equal(grouped$Total, single$value)
+  expect_equal(grouped$A[1], single$value[1])
+  expect_equal(grouped$B[1], single$value[1])
+})
