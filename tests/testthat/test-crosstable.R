@@ -138,3 +138,54 @@ test_that("Named ellipsis", {
   expect_snapshot_error(crosstable(mtcars3, foo=vs, bar=am))
 })
 
+
+test_that("Difftime summaries are consistent across units and groups", {
+  skip_if_not_installed("lubridate")
+  seconds = rep(c(86400, 172800), 2)
+  by = factor(rep(c("A", "B"), each=2))
+  reference = NULL
+  for(unit in c("secs", "mins", "hours", "days")){
+    x = as.difftime(seconds, units="secs")
+    units(x) = unit
+    dat = tibble(x=x, by=by)
+    single = crosstable(dat, x, unique_numeric=0)
+    grouped = crosstable(dat, x, by=by, total=TRUE, unique_numeric=0)
+    expect_equal(grouped$Total, single$value)
+    expect_equal(grouped$A[1], single$value[1])
+    expect_equal(grouped$B[1], single$value[1])
+    if(is.null(reference)) reference = single$value
+    expect_equal(single$value, reference)
+    expected = format(lubridate::as.period(as.difftime(c(86400, 172800), units="secs")))
+    expect_equal(single$value[1], paste(expected, collapse=" / "))
+
+    dat$x[2] = NA
+    filtered = crosstable(dat, x, by=by, showNA="no", total=TRUE, unique_numeric=0)
+    expect_equal(filtered$B[1], single$value[1])
+    expect_equal(filtered$Total[1], single$value[1])
+  }
+})
+
+test_that("Difftime effects retain the original unit", {
+  skip_if_not_installed("lubridate")
+  days = 1:8
+  by = factor(rep(c("A", "B"), each=4))
+  dat = tibble(x=as.difftime(days, units="days"), by=by)
+  effect_args = crosstable_effect_args(effect_summarize=diff_mean_student)
+  actual = crosstable(dat, x, by=by, effect=TRUE, effect_args=effect_args)
+  dat$x = days
+  expected = crosstable(dat, x, by=by, effect=TRUE, effect_args=effect_args)
+  expect_equal(actual$effect, expected$effect)
+})
+
+test_that("Period and hms summaries remain consistent after grouping", {
+  skip_if_not_installed("lubridate")
+  skip_if_not_installed("hms")
+  seconds = rep(c(3600, 7200), 2)
+  dat = tibble(period=lubridate::seconds(seconds), hms=hms::hms(seconds=seconds),
+               by=factor(rep(c("A", "B"), each=2)))
+  single = crosstable(dat, c(period, hms), unique_numeric=0)
+  grouped = crosstable(dat, c(period, hms), by=by, total=TRUE, unique_numeric=0)
+  expect_equal(grouped$Total, single$value)
+  expect_equal(grouped$A[1], single$value[1])
+  expect_equal(grouped$B[1], single$value[1])
+})

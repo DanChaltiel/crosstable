@@ -11,6 +11,7 @@
 - Comment non-obvious decisions and major logical steps rather than self-explanatory operations.
 - Review commented-out code and remove it only if obsolete.
 - Prefer Markdown in Roxygen documentation.
+- In `NEWS.md`, reference the issue when available, otherwise the pull request. Avoid redundant references.
 
 ## Design and scope
 

@@ -25,11 +25,7 @@ cross_by = function(data_x, data_y, funs, funs_arg, percent_pattern, total, perc
   }
 
   rtn_tbl = imap(data_x, ~{
-    if(is.period(.x)){
-      .x = as.numeric(.x) %>% copy_label_from(.x) %>% structure(is_period=TRUE)
-    }
-
-    if(anyNA(.x) && "NA" %in% .x) {
+    if(!is.period(.x) && anyNA(.x) && "NA" %in% .x) {
       x_lab = get_label(.x)
       .x = if_else(.x!="NA", .x, factor("\"NA\""))
       if(is.factor(.x)) .x = fct_drop(.x, only="NA")

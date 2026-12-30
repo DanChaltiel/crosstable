@@ -8,7 +8,7 @@ cross_numeric = function(data_x, data_y, funs, funs_arg, showNA, total,
                          label, cor_digits, cor_method,  test, test_args, effect, effect_args) {
   assert(ncol(data_x)==1)
   assert(is.null(data_y) || ncol(data_y)==1)
-  assert_numeric(data_x[[1]])
+  if(!is.period(data_x[[1]])) assert_numeric(data_x[[1]])
 
   if(label){
     x_name = get_label(data_x)
@@ -49,6 +49,11 @@ cross_numeric = function(data_x, data_y, funs, funs_arg, showNA, total,
 #' @keywords internal
 #' @noRd
 summarize_numeric_single = function(x, funs, funs_arg){
+  if(is.period(x)){
+    seconds = if(inherits(x, "difftime")) as.numeric(x, units="secs") else as.numeric(x)
+    x = seconds %>% copy_label_from(x) %>% structure(is_period=TRUE)
+  }
+
   imap(funs, ~{
     funs_arg2 = funs_arg
     if(!"..." %in% formal_args(.x)){
@@ -86,35 +91,38 @@ summarize_numeric_single = function(x, funs, funs_arg){
 summarize_numeric_factor = function(x, by, funs, funs_arg, showNA, total,
                                     cor_digits, cor_method, test, test_args,
                                     effect, effect_args){
-  assert_numeric(x)
+  x_stat = x
+  if(inherits(x, "difftime")){
+    x_stat = as.numeric(x, units="auto")
+  } else if(is.period(x)){
+    x_stat = as.numeric(x)
+  }
+  assert_numeric(x_stat)
   assert_scalar(showNA)
   .na=.effect=.test=.total=NULL
   .showNA = showNA == "always" | (showNA == "ifany" && anyNA(by))
 
   if(effect){
-    .effect = effect_args$effect_display(effect_args$effect_summarize(x, by, effect_args$conf_level),
+    .effect = effect_args$effect_display(effect_args$effect_summarize(x_stat, by, effect_args$conf_level),
                                          digits = cor_digits)
   }
   if(test){
-    .test = test_args$test_display(test_args$test_summarize(x, by), digits = test_args$plim,
+    .test = test_args$test_display(test_args$test_summarize(x_stat, by), digits = test_args$plim,
                                    method = test_args$show_method)
   }
   if(identical(total, 1) | identical(total, 1:2) | identical(total, TRUE)){
     .total = summarize_numeric_single(x, funs=funs, funs_arg=funs_arg)[["value"]]
   }
 
-  if(.showNA==TRUE) {
+  if(.showNA){
     if(!anyNA(by)) .na="no NA"
-    by_filter=TRUE
     by = fct_na_value_to_level(by, "NA")
-  } else{
-    by_filter = !is.na(by)
   }
 
-  by(x[by_filter], by[by_filter], summarize_numeric_single, funs=funs, funs_arg=funs_arg) %>%
+  split(x, by) %>%
     imap(~{
-      if(is.null(.x)) .x=summarize_numeric_single(numeric(0), funs=funs, funs_arg=funs_arg)
-      mutate(.x, by=.y, .before=1)
+      summarize_numeric_single(.x, funs=funs, funs_arg=funs_arg) %>%
+        mutate(by=.y, .before=1)
     }) %>%
     list_rbind() %>%
     pivot_wider(names_from = "by") %>%
@@ -134,6 +142,11 @@ summarize_numeric_factor = function(x, by, funs, funs_arg, showNA, total,
 #' @keywords internal
 #' @noRd
 summarize_numeric_numeric = function(x, by, method, digits, test, test_args){
+  if(inherits(x, "difftime")){
+    x = as.numeric(x, units="auto")
+  } else if(is.period(x)){
+    x = as.numeric(x)
+  }
   assert_numeric(x)
   assert_numeric(by)
   assert_string(method)

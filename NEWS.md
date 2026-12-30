@@ -5,11 +5,13 @@ Crosstables for descriptive analyses. See documentation at <https://danchaltiel.
 
 #### Bug fixes and improvements
 
--   Report actual correlation confidence levels and accurate exact/approximate test method labels; respect test display options for correlations. (#147, #148)
+-   Fix date/time standard deviations and inconsistent duration units. (#151)
 
--   Preserve existing documents in `write_and_open()` if writing or replacing the file fails. (#137)
+-   Report actual correlation confidence levels and accurate exact/approximate test method labels; respect test display options for correlations. (#147)
 
--   Preserve both levels of logical variables being described unless `drop_levels = TRUE`, allowing `collapse = TRUE` to display zero events correctly. Collapse also supports single matching levels, preserves groups with missing rows, and reports ambiguous matches or requests to collapse crosstables containing total rows. (#122, building on #126)
+-   Preserve existing documents in `write_and_open()` if writing or replacing the file fails. (#138)
+
+-   Preserve both levels of logical variables being described unless `drop_levels = TRUE`, allowing `collapse = TRUE` to display zero events correctly. Collapse also supports single matching levels, preserves groups with missing rows, and reports ambiguous matches or requests to collapse crosstables containing total rows. (#122)
 
 -   Preserve variable labels during row manipulation for standard `difftime`, `glue` and `hms` vectors using a lightweight internal class. Labels may still be lost when combining vectors. (#108)
 -   Keep labels when `NA` is mixed with "NA" (#118)
