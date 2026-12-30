@@ -164,3 +164,15 @@ test_that("Difftime summaries are consistent across units and groups", {
     expect_equal(filtered$Total[1], single$value[1])
   }
 })
+
+test_that("Difftime effects retain the original unit", {
+  skip_if_not_installed("lubridate")
+  days = 1:8
+  by = factor(rep(c("A", "B"), each=4))
+  dat = tibble(x=as.difftime(days, units="days"), by=by)
+  effect_args = crosstable_effect_args(effect_summarize=diff_mean_student)
+  actual = crosstable(dat, x, by=by, effect=TRUE, effect_args=effect_args)
+  dat$x = days
+  expected = crosstable(dat, x, by=by, effect=TRUE, effect_args=effect_args)
+  expect_equal(actual$effect, expected$effect)
+})

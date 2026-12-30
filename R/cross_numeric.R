@@ -49,6 +49,13 @@ cross_numeric = function(data_x, data_y, funs, funs_arg, showNA, total,
 #' @keywords internal
 #' @noRd
 summarize_numeric_single = function(x, funs, funs_arg){
+  # Only descriptive summaries need seconds; effects retain the original unit.
+  period_scale = attr(x, "period_scale")
+  if(!is.null(period_scale)){
+    x = x * period_scale
+    attr(x, "period_scale") = NULL
+  }
+
   imap(funs, ~{
     funs_arg2 = funs_arg
     if(!"..." %in% formal_args(.x)){
@@ -111,6 +118,7 @@ summarize_numeric_factor = function(x, by, funs, funs_arg, showNA, total,
   split(x, by) %>%
     imap(~{
       attr(.x, "is_period") = attr(x, "is_period")
+      attr(.x, "period_scale") = attr(x, "period_scale")
       summarize_numeric_single(.x, funs=funs, funs_arg=funs_arg) %>%
         mutate(by=.y, .before=1)
     }) %>%
