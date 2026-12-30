@@ -51,12 +51,12 @@ summarize_survival_single = function(surv, times, digits, followup, showNA="ifan
   n_na = sum(missing)
   surv = surv[!missing]
 
-  if(length(surv)){
+  if(nrow(surv)>0){
     fit = survival::survfit(surv~1)
     if(is.null(times)) times = fit$time
   }
   times = sort(unique(times), na.last=TRUE)
-  if(length(surv)){
+  if(nrow(surv)>0){
     x = summary(fit, times=times, extend=TRUE)
     x$surv[x$n.risk == 0 & x$surv > 0] = NA_real_
     counts = glue("{surv} ({event}/{risk})", surv=format_fixed(x$surv, digits),
@@ -70,7 +70,7 @@ summarize_survival_single = function(surv, times, digits, followup, showNA="ifan
                value=as.character(counts))
 
   if(followup){
-    if(length(surv)){
+    if(nrow(surv)>0){
       fit_fu = survival::survfit(.reverse_surv(surv)~1)
       median_fu = summary(fit_fu)$table["median"]
       suiv = .format_followup(surv, median_fu, digits)
@@ -119,7 +119,10 @@ summarize_survival_by = function(surv, by, times, followup, total, digits, showN
   }
 
   # All strata use the same time grid, including those with no valid survival.
-  if(is.null(times)) times = sort(unique(surv[!is.na(surv), 1]))
+  if(is.null(times)){
+    observed = surv[!is.na(surv)]
+    times = if(nrow(observed)>0) survival::survfit(observed~1)$time else numeric()
+  }
   times = sort(unique(times), na.last=TRUE)
   show_missing = showNA=="always" || (showNA=="ifany" && anyNA(surv))
   showNA_x = if(show_missing) "always" else "no"
@@ -140,19 +143,16 @@ summarize_survival_by = function(surv, by, times, followup, total, digits, showN
   .tests=.effect=NULL
   valid = !is.na(surv) & !is.na(by)
   if(showNA=="no"){
-    surv_test = surv[valid]
-    by_test = by[valid]
-  } else {
-    surv_test = surv
-    by_test = by
+    surv = surv[valid]
+    by = by[valid]
   }
-  if(length(unique(by[valid]))>1){
+  if(length(unique(by[!is.na(surv) & !is.na(by)]))>1){
     if(effect){
-      e = effect_args$effect_survival(surv_test, by_test, effect_args$conf_level)
+      e = effect_args$effect_survival(surv, by, effect_args$conf_level)
       .effect = effect_args$effect_display(e, digits=effect_args$digits)
     }
     if(test){
-      .tests = test_args$test_display(test_args$test_survival(surv_test~by_test),
+      .tests = test_args$test_display(test_args$test_survival(surv~by),
                                       digits=test_args$plim, method=test_args$show_method)
     }
   } else {
