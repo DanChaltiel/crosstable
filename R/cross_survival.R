@@ -54,9 +54,12 @@ summarize_survival_single = function(surv, times, digits, followup, showNA="ifan
 
   if(nrow(surv)==0){
     times = sort(unique(times), na.last=TRUE)
+    followup_label = NULL
+    if(followup){
+      followup_label = "Median follow up [min ; max]"
+    }
     variables = c(as.character(glue("t={as.character(times)}")),
-                  if(followup) "Median follow up [min ; max]",
-                  "Median survival")
+                  followup_label, "Median survival")
     rtn = tibble(variable=variables, value=NA_character_)
     if(show_missing){
       rtn = rbind(rtn, c("NA", as.character(n_na)))
@@ -129,9 +132,16 @@ summarize_survival_by = function(surv, by, times, followup, total, digits, showN
   show_missing = showNA=="always" || (showNA=="ifany" && anyNA(surv))
   showNA_x = if(show_missing) "always" else "no"
 
-  rtn = tibble(variable=c(as.character(glue("t={as.character(times)}")),
-                          if(followup) "Median follow up [min ; max]",
-                          "Median survival", if(show_missing) "NA"))
+  followup_label = missing_label = NULL
+  if(followup){
+    followup_label = "Median follow up [min ; max]"
+  }
+  if(show_missing){
+    missing_label = "NA"
+  }
+  variables = c(as.character(glue("t={as.character(times)}")),
+                followup_label, "Median survival", missing_label)
+  rtn = tibble(variable=variables)
   groups = if(is.factor(by2)) levels(droplevels(by2)) else sort(unique(by2))
   for(group in groups){
     x = summarize_survival_single(surv[by2==group], times, digits, followup,
