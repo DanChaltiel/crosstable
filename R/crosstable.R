@@ -29,7 +29,7 @@ crosstable_caller = rlang::env()
 #' @param cor_method One of `c("pearson", "kendall", "spearman")` to indicate which correlation coefficient is to be used.
 #' @param drop_levels Whether to drop unused levels of factor variables. Logical variables being described are treated as factors with levels `FALSE` and `TRUE`. Default to `FALSE`.
 #' @param remove_zero_percent Whether to remove proportions when `n==0`. Default to `FALSE`.
-#' @param times When using formula with [survival::Surv()] objects, which times to summarize. Times are sorted and duplicates are removed. Positive survival estimates beyond the last observed time in each group are reported as NA; event and risk counts are retained.
+#' @param times When using formula with [survival::Surv()] objects, which times to summarize.
 #' @param followup When using formula with [survival::Surv()] objects, whether to display follow-up time.
 #' @param test Whether to perform tests.
 #' @param test_args See \code{\link{crosstable_test_args}} to override default testing behaviour.
