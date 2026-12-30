@@ -53,7 +53,7 @@ cross_categorical=function(data_x, data_y, showNA, total, label, percent_digits,
 #' @keywords internal
 #' @noRd
 summarize_categorical_single = function(x, showNA, total, digits, percent_pattern,
-                                        remove_zero_percent=NULL){
+                                        remove_zero_percent=NULL, is_total_col=FALSE){
   tbd = x %>% 
     fct_na_value_to_level() %>% 
     fct_count() %>%
@@ -68,13 +68,15 @@ summarize_categorical_single = function(x, showNA, total, digits, percent_patter
   rtn = tbd %>%
     mutate(
       n_col=sum(.data$n[!is.na(.data$x)], na.rm=TRUE),
-      n_row=.data$n_col, n_tot=.data$n_col,
+      # In total columns, each row is its own denominator.
+      # Without by, row proportions are defined as column proportions.
+      n_row=if(is_total_col) .data$n else .data$n_col, n_tot=.data$n_col,
       n_col_na=sum(.data$n, na.rm=TRUE),
-      n_row_na=.data$n_col_na, n_tot_na=.data$n_col_na,
+      n_row_na=if(is_total_col) .data$n else .data$n_col_na, n_tot_na=.data$n_col_na,
       p_col=.data$n/.data$n_col,
-      p_row=p_col, p_tot=p_col,
+      p_row=.data$n/.data$n_row, p_tot=.data$n/.data$n_tot,
       p_col_na=.data$n/.data$n_col_na,
-      p_row_na=p_col_na, p_tot_na=p_col_na,
+      p_row_na=.data$n/.data$n_row_na, p_tot_na=.data$n/.data$n_tot_na,
       across(c(p_col, p_row, p_tot), ~ifelse(is.na(x), NA, .x))
     ) %>%
     getTableCI(digits=digits) %>%
@@ -187,11 +189,11 @@ summarize_categorical_by = function(x, by,
         n_tot=sum(n_col[!is.na(by)]),
         n_tot_na=sum(n_col),
         n_row=n_tot,
-        p_col=n_col/n_tot,
-        p_row=p_col, p_tot=p_col,
         n_row_na=n_tot_na,
-        p_col_na=n_col_na/n_tot_na,
-        p_row_na=p_col_na, p_tot_na=p_col_na,
+        p_col=n/n_col,
+        p_row=n/n_row, p_tot=n/n_tot,
+        p_col_na=n/n_col_na,
+        p_row_na=n/n_row_na, p_tot_na=n/n_tot_na,
         across(c(p_col, p_row, p_tot), ~ifelse(is.na(by), NA, .x))
       ) %>%
       getTableCI(digits=digits) %>%
@@ -232,7 +234,8 @@ summarize_categorical_by = function(x, by,
     percent_pattern2$body=percent_pattern$total_col
     # if(any_p && !any_pcol_ci) percent_pattern2="{n} ({p_col})"
     .total = summarize_categorical_single(x=x, showNA=showNA, total=total,
-                                          digits=digits, percent_pattern=percent_pattern2)$value
+                                          digits=digits, percent_pattern=percent_pattern2,
+                                          is_total_col=TRUE)$value
   }
   if(effect) {
     e = effect_args$effect_tabular(x, by, effect_args$conf_level)
@@ -274,8 +277,8 @@ get_percent_pattern = function(margin=c("row", "column", "cell", "none", "all"),
   if(is.null(margin) || missing(margin)) margin="row"
   rtn = list(
     body="{n} ({p_col})",
-    total_row="{n} ({p_col})",
-    total_col="{n} ({p_row})",
+    total_row="{n} ({p_row})",
+    total_col="{n} ({p_col})",
     total_all="{n} ({p_tot})"
   )
   if(length(margin)==1){

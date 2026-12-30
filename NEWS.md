@@ -9,6 +9,8 @@ Crosstables for descriptive analyses. See documentation at <https://danchaltiel.
 
 -   Fix date/time standard deviations and inconsistent duration units. (#151)
 
+-   Fix categorical margin denominators and Wilson confidence intervals, including floating-point artifacts at 0% and 100%. Custom `percent_pattern` values now use consistent row, column and table denominators in totals of stratified tables. The default total-row and total-column patterns now use `p_row` and `p_col`, respectively, preserving their displayed percentages. (#155)
+
 -   Report actual correlation confidence levels and accurate exact/approximate test method labels; respect test display options for correlations. (#147)
 
 -   Preserve existing documents in `write_and_open()` if writing or replacing the file fails. (#138)
