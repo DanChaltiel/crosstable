@@ -134,7 +134,7 @@ crosstable_options = function(
   #variables passed as names
   argg = as.list(match.call(expand.dots=FALSE)) %>%
     discard_at("...")
-  args_ok = names(formals(crosstable_options)) %>% setdiff(c("...", "reset"))
+  args_ok = names(formals(crosstable_options)) %>% setdiff(c("...", "reset", ".local"))
 
   #variables passed in dots, mostly with "crosstable_" prefix
   renaming = c("remove_zero_percent"="zero_percent")
@@ -143,7 +143,7 @@ crosstable_options = function(
   argdot_ok = paste0("crosstable_", args_ok)
 
   unknown_argdot = argdot[!names(argdot) %in% argdot_ok & !names(argdot) %in% args_ok]
-  argg = argg[!names(argg) %in% names(unknown_argdot)]
+  argdot = argdot[!names(argdot) %in% names(unknown_argdot)]
   argg = argg[names(argg)!=".local"]
   argg = c(argg, argdot)
   if(length(unknown_argdot)>0){
