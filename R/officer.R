@@ -644,7 +644,11 @@ body_add_legend = function(doc, legend, legend_name, bookmark,
 #'
 #' @return The docx object `doc`
 #'
-#' @seealso [body_add_gg2()]
+#' @param legend Legend text, or `NULL` to omit the legend. For plots and tables, defaults to the object's `"legend"` attribute.
+#' @param legend_position Position of the legend relative to the content.
+#' @param legend_args Additional named arguments passed to the corresponding legend helper.
+#' @param bookmark Optional Word bookmark name for the legend.
+#' @seealso [body_add_gg2()], [body_add_figure()]
 #'
 #' @author Dan Chaltiel
 #' @export
@@ -663,13 +667,23 @@ body_add_legend = function(doc, legend, legend_name, bookmark,
 body_add_img2 = function(doc, src, width, height,
                          units = getOption("crosstable_units", "in"),
                          style = getOption("crosstable_style_image", doc$default_styles$paragraph),
-                         ...){
+                         ..., legend=NULL, bookmark=NULL,
+                         legend_position=c("after", "before"), legend_args=list()){
+  envir = parent.frame()
+  legend_position = match.arg(legend_position)
   units = match.arg(units, c("in", "cm", "mm"))
   to_units = function(x) x/c(`in` = 1, cm = 2.54, mm = 2.54 * 10)[units]
   if(!file.exists(src)){
     cli_abort("File {.file {src}} does not exist", call=parent.frame())
   }
-  body_add_img(x=doc, src=src, width=to_units(width), height=to_units(height), style=style, ...)
+  if(legend_position=="before"){
+    doc = add_content_legend(doc, legend, bookmark, legend_args, body_add_figure_legend, envir)
+  }
+  doc = body_add_img(x=doc, src=src, width=to_units(width), height=to_units(height), style=style, ...)
+  if(legend_position=="after"){
+    doc = add_content_legend(doc, legend, bookmark, legend_args, body_add_figure_legend, envir)
+  }
+  doc
 }
 
 
@@ -682,7 +696,10 @@ body_add_img2 = function(doc, src, width, height,
 #' @param style paragraph style
 #' @param res resolution of the png image in ppi (passed to the argument `dpi` of [ggplot2::ggsave()])
 #' @param units units for width and height
-#' @param add_legend add a legend if the ggplot has a legend attribute (see example)
+#' @param legend Legend text, or `NULL` to omit the legend. For plots and tables, defaults to the object's `"legend"` attribute.
+#' @param legend_position Position of the legend relative to the content.
+#' @param legend_args Additional named arguments passed to the corresponding legend helper.
+#' @param add_legend Whether to add the legend.
 #' @param bookmark the bookmark of the legend, if applicable
 #' @param ... other arguments to be passed to [ggplot2::ggsave()]
 #'
@@ -713,7 +730,10 @@ body_add_gg2 = function(doc, value,
                         units = getOption("crosstable_units", "in"),
                         style = getOption("crosstable_style_image", doc$default_styles$paragraph),
                         add_legend=TRUE, bookmark=NULL,
-                        res = 300, ... ){
+                        res = 300, ..., legend=attr(value, "legend"),
+                        legend_position=c("before", "after"), legend_args=list()){
+  envir = parent.frame()
+  legend_position = match.arg(legend_position)
   check_installed("ggplot2", reason="for function `body_add_gg2()` to work.")
   if(is.null(value)){
     cli_abort("{caller_arg(value)} is NULL")
@@ -723,11 +743,10 @@ body_add_gg2 = function(doc, value,
   file = tempfile(fileext=".png")
   ggplot2::ggsave(file, value, width=width, height=height, units=units, dpi=res, ...)
   on.exit(unlink(file))
-  legend = attr(value, "legend")
-  if(isTRUE(add_legend) && !is.null(legend)){
-    doc = body_add_figure_legend(doc, legend=legend, bookmark=bookmark)
-  }
-  body_add_img2(doc, src=file, style=style, width=width, height=height, units=units)
+  if(!isTRUE(add_legend)) legend = NULL
+  body_add_img2(doc, src=file, style=style, width=width, height=height, units=units,
+                legend=legend, bookmark=bookmark, legend_position=legend_position,
+                legend_args=utils::modifyList(list(envir=envir), legend_args))
 }
 
 #' Alternative to [flextable::body_add_flextable()]
@@ -737,7 +756,10 @@ body_add_gg2 = function(doc, value,
 #' - an optional empty line after the table
 #'
 #' @param doc An `rdocx` object from **officer**.
-#' @param x A `flextable` object. If it has a `"legend"` attribute, it is added.
+#' @param x A `flextable` object.
+#' @param legend Legend text, or `NULL` to omit the legend. For plots and tables, defaults to the object's `"legend"` attribute.
+#' @param legend_position Position of the legend relative to the content.
+#' @param legend_args Additional named arguments passed to the corresponding legend helper.
 #' @param bookmark Optional. Word bookmark name for the legend.
 #' @param append_line Whether to add an empty line after the table.
 #' @param ... Passed to [flextable::body_add_flextable()].
@@ -758,20 +780,60 @@ body_add_gg2 = function(doc, value,
 #' write_and_open(doc)
 #' @importFrom cli cli_abort
 #' @importFrom flextable body_add_flextable
-body_add_flextable2 = function(doc, x, bookmark=NULL, append_line=TRUE, ...){
-  legend = attr(x, "legend")
+body_add_flextable2 = function(doc, x, bookmark=NULL, append_line=TRUE, ...,
+                               legend=attr(x, "legend"),
+                               legend_position=c("before", "after"), legend_args=list()){
+  envir = parent.frame()
+  legend_position = match.arg(legend_position)
   if(is.null(x)){
     cli_abort("{caller_arg(x)} is NULL")
   }
-  if(!is.null(legend)){
-    doc = body_add_table_legend(doc, legend=legend, bookmark=bookmark)
+  if(legend_position=="before"){
+    doc = add_content_legend(doc, legend, bookmark, legend_args, body_add_table_legend, envir)
   }
   doc = body_add_flextable(doc, x, ...)
+  if(legend_position=="after"){
+    doc = add_content_legend(doc, legend, bookmark, legend_args, body_add_table_legend, envir)
+  }
   if(isTRUE(append_line)){
     doc = body_add_normal(doc)
   }
   doc
 }
+
+#' Add a figure to an officer document
+#'
+#' @param doc An `rdocx` object from **officer**.
+#' @param x A ggplot object or an image filename.
+#' @param ... Arguments passed to [body_add_gg2()] or [body_add_img2()], including dimensions.
+#' @param legend Legend text, or `NULL` to omit the legend. For plots and tables, defaults to the object's `"legend"` attribute.
+#' @param legend_position Position of the legend relative to the content.
+#' @param legend_args Additional named arguments passed to the corresponding legend helper.
+#' @param bookmark Optional Word bookmark name for the legend.
+#' @return The docx object `doc`.
+#' @seealso [body_add_gg2()], [body_add_img2()]
+#' @export
+body_add_figure = function(doc, x, ..., legend=attr(x, "legend"), bookmark=NULL,
+                           legend_position=c("after", "before"), legend_args=list()){
+  legend_position = match.arg(legend_position)
+  legend_args = utils::modifyList(list(envir=parent.frame()), legend_args)
+  if(inherits(x, "ggplot")){
+    body_add_gg2(doc, x, ..., legend=legend, bookmark=bookmark,
+                 legend_position=legend_position, legend_args=legend_args)
+  } else if(rlang::is_string(x)){
+    body_add_img2(doc, x, ..., legend=legend, bookmark=bookmark,
+                  legend_position=legend_position, legend_args=legend_args)
+  } else {
+    cli_abort("{.arg x} must be a ggplot object or an image filename.")
+  }
+}
+
+add_content_legend = function(doc, legend, bookmark, legend_args, fun, envir){
+  if(is.null(legend)) return(doc)
+  args = utils::modifyList(list(envir=envir), legend_args)
+  do.call(fun, c(list(doc=doc, legend=legend, bookmark=bookmark), args))
+}
+
 
 #' Replace text on several bookmarks at once
 #'

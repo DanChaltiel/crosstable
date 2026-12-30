@@ -5,6 +5,8 @@ Crosstables for descriptive analyses. See documentation at <https://danchaltiel.
 
 #### Bug fixes and improvements
 
+-   Add `body_add_figure()` for ggplots and images, and harmonize legend arguments across figure and table helpers. (#121)
+
 -   Fix Excel previews in `peek()` and unnamed workbook inputs in `as_workbook()`. (#157)
 
 -   Fix date/time standard deviations and inconsistent duration units. (#151)

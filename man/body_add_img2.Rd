@@ -11,7 +11,11 @@ body_add_img2(
   height,
   units = getOption("crosstable_units", "in"),
   style = getOption("crosstable_style_image", doc$default_styles$paragraph),
-  ...
+  ...,
+  legend = NULL,
+  bookmark = NULL,
+  legend_position = c("after", "before"),
+  legend_args = list()
 )
 }
 \arguments{
@@ -26,6 +30,14 @@ body_add_img2(
 \item{style}{paragraph style}
 
 \item{...}{other arguments to be passed to \code{\link[officer:body_add_img]{officer::body_add_img()}}}
+
+\item{legend}{Legend text, or \code{NULL} to omit the legend. For plots and tables, defaults to the object's \code{"legend"} attribute.}
+
+\item{legend_position}{Position of the legend relative to the content.}
+
+\item{legend_args}{Additional named arguments passed to the corresponding legend helper.}
+
+\item{bookmark}{Optional Word bookmark name for the legend.}
 }
 \value{
 The docx object \code{doc}

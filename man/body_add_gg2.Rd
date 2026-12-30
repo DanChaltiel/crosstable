@@ -14,7 +14,10 @@ body_add_gg2(
   add_legend = TRUE,
   bookmark = NULL,
   res = 300,
-  ...
+  ...,
+  legend = attr(value, "legend"),
+  legend_position = c("before", "after"),
+  legend_args = list()
 )
 }
 \arguments{
@@ -28,13 +31,19 @@ body_add_gg2(
 
 \item{style}{paragraph style}
 
-\item{add_legend}{add a legend if the ggplot has a legend attribute (see example)}
+\item{add_legend}{Whether to add the legend.}
 
 \item{bookmark}{the bookmark of the legend, if applicable}
 
 \item{res}{resolution of the png image in ppi (passed to the argument \code{dpi} of \code{\link[ggplot2:ggsave]{ggplot2::ggsave()}})}
 
 \item{...}{other arguments to be passed to \code{\link[ggplot2:ggsave]{ggplot2::ggsave()}}}
+
+\item{legend}{Legend text, or \code{NULL} to omit the legend. For plots and tables, defaults to the object's \code{"legend"} attribute.}
+
+\item{legend_position}{Position of the legend relative to the content.}
+
+\item{legend_args}{Additional named arguments passed to the corresponding legend helper.}
 }
 \value{
 The docx object \code{doc}

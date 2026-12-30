@@ -4,7 +4,16 @@
 \alias{body_add_flextable2}
 \title{Alternative to \code{\link[flextable:body_add_flextable]{flextable::body_add_flextable()}}}
 \usage{
-body_add_flextable2(doc, x, bookmark = NULL, append_line = TRUE, ...)
+body_add_flextable2(
+  doc,
+  x,
+  bookmark = NULL,
+  append_line = TRUE,
+  ...,
+  legend = attr(x, "legend"),
+  legend_position = c("before", "after"),
+  legend_args = list()
+)
 }
 \arguments{
 \item{doc}{An \code{rdocx} object from \strong{officer}.}
@@ -16,6 +25,12 @@ body_add_flextable2(doc, x, bookmark = NULL, append_line = TRUE, ...)
 \item{append_line}{Whether to add an empty line after the table.}
 
 \item{...}{Passed to \code{\link[flextable:body_add_flextable]{flextable::body_add_flextable()}}.}
+
+\item{legend}{Legend text, or \code{NULL} to omit the legend. For plots and tables, defaults to the object's \code{"legend"} attribute.}
+
+\item{legend_position}{Position of the legend relative to the content.}
+
+\item{legend_args}{Additional named arguments passed to the corresponding legend helper.}
 }
 \value{
 The docx object \code{doc}
