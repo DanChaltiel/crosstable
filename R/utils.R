@@ -434,6 +434,7 @@ attributes_from = function(x, y, replace=FALSE, verbose=FALSE){
 #' @noRd
 #' @importFrom checkmate assert
 #' @importFrom stats sd
+#' @importFrom utils tail
 #'
 #' @examples
 #' sd_date(mtcars2$hp_date)

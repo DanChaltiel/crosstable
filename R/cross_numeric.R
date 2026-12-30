@@ -91,7 +91,12 @@ summarize_numeric_single = function(x, funs, funs_arg){
 summarize_numeric_factor = function(x, by, funs, funs_arg, showNA, total,
                                     cor_digits, cor_method, test, test_args,
                                     effect, effect_args){
-  x_stat = if(is.period(x)) as.numeric(x) else x
+  x_stat = x
+  if(inherits(x, "difftime")){
+    x_stat = as.numeric(x, units="auto")
+  } else if(is.period(x)){
+    x_stat = as.numeric(x)
+  }
   assert_numeric(x_stat)
   assert_scalar(showNA)
   .na=.effect=.test=.total=NULL
@@ -137,7 +142,11 @@ summarize_numeric_factor = function(x, by, funs, funs_arg, showNA, total,
 #' @keywords internal
 #' @noRd
 summarize_numeric_numeric = function(x, by, method, digits, test, test_args){
-  if(is.period(x)) x = as.numeric(x)
+  if(inherits(x, "difftime")){
+    x = as.numeric(x, units="auto")
+  } else if(is.period(x)){
+    x = as.numeric(x)
+  }
   assert_numeric(x)
   assert_numeric(by)
   assert_string(method)
