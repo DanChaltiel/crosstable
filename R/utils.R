@@ -450,7 +450,7 @@ sd_date = function(x, date_unit=c("auto", "seconds", "minutes", "hours", "days",
   limits = c(seconds=1, minutes=60, hours=3600,
              days=86400, months=86400*365/12, years=86400*365)
   if(unit=="auto"){
-    if(is.na(x_sd)) return(list(value=x_sd, unit=""))
+    if(is.na(x_sd)) return(list(value=x_sd, unit=NA_character_))
     unit = names(limits)[max(1, sum(x_sd >= limits))]
   }
 
