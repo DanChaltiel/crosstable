@@ -107,6 +107,7 @@ summarize_survival_single = function(surv, times, digits, followup, showNA="ifan
 #' @importFrom checkmate assert_class
 #' @importFrom dplyr everything left_join mutate select
 #' @importFrom tibble tibble
+#' @importFrom tidyr replace_na
 #' @keywords internal
 #' @noRd
 summarize_survival_by = function(surv, by, times, followup, total, digits, showNA,
@@ -116,17 +117,18 @@ summarize_survival_by = function(surv, by, times, followup, total, digits, showN
     keep = !is.na(by)
     surv = surv[keep]
     by = by[keep]
-  }
-  by2 = by
-  if(showNA!="no"){
-    by2 = as.character(by)
-    by2[is.na(by2)] = "NA"
+    by2 = by
+  } else {
+    by2 = replace_na(as.character(by), "NA")
   }
 
   # All strata use the same time grid, including those with no valid survival.
   if(is.null(times)){
     observed = surv[!is.na(surv)]
-    times = if(nrow(observed)>0) survival::survfit(observed~1)$time else numeric()
+    times = numeric()
+    if(nrow(observed)>0){
+      times = survival::survfit(observed~1)$time
+    }
   }
   times = sort(unique(times), na.last=TRUE)
   show_missing = showNA=="always" || (showNA=="ifany" && anyNA(surv))
