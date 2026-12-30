@@ -124,9 +124,18 @@ crosstable(mtcars3, cyl, by=vs, total=TRUE,
 |  | NA | 2 | 2 | 1 | 5 |
 |  | Total | 9 (38%) | 15 (62%) | 8 | 32 (100%) |
 
-Indeed, you cannot have the same pattern for totals. For instance, the
-proportion relative to the row would not make sense in the context of
-the entire row itself.
+The same variables retain their meaning in totals. For example, in the
+total row, `p_col` is 100% for non-empty groups, while `p_row` is the
+proportion of each group in the total population. Conversely, in the
+total column, `p_row` is 100% for non-empty categories, while `p_col` is
+the proportion of each category. Without `by`, row proportions retain
+their historical definition and equal column proportions.
+
+Total rows describe `by` regardless of missing values in the described
+variable, and total columns describe the described variable regardless
+of missing values in `by`. With `showNA="no"`, only complete cases are
+retained. The default patterns use `p_row` in the total row and `p_col`
+in the total column.
 
 To get control over the `percent_pattern` in totals, you have to pass a
 list with names `body`, `total_row`, `total_col`, and `total_all`:
@@ -134,7 +143,7 @@ list with names `body`, `total_row`, `total_col`, and `total_all`:
 ``` r
 
 pp = list(body="N={n}, p={p_tot} ({n}/{n_tot})", 
-          total_row="N={n} p=({p_col})", 
+          total_row="N={n} p=({p_row})", 
           total_col="{n}", total_all="Total={n}")
 crosstable(mtcars3, cyl, by=vs, total=TRUE, 
            percent_pattern=pp) %>% 
@@ -163,10 +172,10 @@ get_percent_pattern("all")
 #> [1] "{n} ({p_tot} / {p_row} / {p_col})"
 #> 
 #> $total_row
-#> [1] "{n} ({p_col})"
+#> [1] "{n} ({p_row})"
 #> 
 #> $total_col
-#> [1] "{n} ({p_row})"
+#> [1] "{n} ({p_col})"
 #> 
 #> $total_all
 #> [1] "{n} ({p_tot})"
@@ -175,10 +184,10 @@ get_percent_pattern("col", na=TRUE)
 #> [1] "{n} ({p_col_na})"
 #> 
 #> $total_row
-#> [1] "{n} ({p_col_na})"
+#> [1] "{n} ({p_row_na})"
 #> 
 #> $total_col
-#> [1] "{n} ({p_row_na})"
+#> [1] "{n} ({p_col_na})"
 #> 
 #> $total_all
 #> [1] "{n} ({p_tot_na})"

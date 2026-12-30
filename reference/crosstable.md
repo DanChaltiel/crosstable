@@ -196,7 +196,7 @@ understand at first :
   variables are put in curly braces (`{x}`).
 
 - Counts are expressed as `{n}`, `{n_row}`, `{n_col}`, and `{n_tot}`,
-  and proportions as `{p_row}`, `{p_col}`, and `{p_cell}`, depending on
+  and proportions as `{p_row}`, `{p_col}`, and `{p_tot}`, depending on
   the margin on which they are calculated.
 
 - For each variable, a version including missing values in the total is
@@ -211,6 +211,14 @@ understand at first :
 - Alternatively, `percent_pattern` can be a list of characters with
   names `body`, `total_row`, `total_col`, and `total_all` to also
   control the pattern in other parts of the crosstable than the body.
+  The row, column and table denominators retain their meaning in totals
+  of stratified tables. Without `by`, row proportions retain their
+  historical definition and equal column proportions. Total rows
+  describe the distribution of `by` (regardless of missing values in the
+  described variable), and total columns describe the distribution of
+  the described variable (regardless of missing values in `by`), within
+  the selected population. By default, total rows use `{p_row}` and
+  total columns use `{p_col}`.
 
 ## See also
 

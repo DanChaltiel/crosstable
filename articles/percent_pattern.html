@@ -31,7 +31,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">crosstable</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0.9028</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0.9029</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -319,16 +319,26 @@ variables.</p>
 </tbody>
 </table>
 </div>
-<p>Indeed, you cannot have the same pattern for totals. For instance,
-the proportion relative to the row would not make sense in the context
-of the entire row itself.</p>
+<p>The same variables retain their meaning in totals. For example, in
+the total row, <code>p_col</code> is 100% for non-empty groups, while
+<code>p_row</code> is the proportion of each group in the total
+population. Conversely, in the total column, <code>p_row</code> is 100%
+for non-empty categories, while <code>p_col</code> is the proportion of
+each category. Without <code>by</code>, row proportions retain their
+historical definition and equal column proportions.</p>
+<p>Total rows describe <code>by</code> regardless of missing values in
+the described variable, and total columns describe the described
+variable regardless of missing values in <code>by</code>. With
+<code>showNA="no"</code>, only complete cases are retained. The default
+patterns use <code>p_row</code> in the total row and <code>p_col</code>
+in the total column.</p>
 <p>To get control over the <code>percent_pattern</code> in totals, you
 have to pass a list with names <code>body</code>,
 <code>total_row</code>, <code>total_col</code>, and
 <code>total_all</code>:</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pp</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>body<span class="op">=</span><span class="st">"N={n}, p={p_tot} ({n}/{n_tot})"</span>, </span>
-<span>          total_row<span class="op">=</span><span class="st">"N={n} p=({p_col})"</span>, </span>
+<span>          total_row<span class="op">=</span><span class="st">"N={n} p=({p_row})"</span>, </span>
 <span>          total_col<span class="op">=</span><span class="st">"{n}"</span>, total_all<span class="op">=</span><span class="st">"Total={n}"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/crosstable.html">crosstable</a></span><span class="op">(</span><span class="va">mtcars3</span>, <span class="va">cyl</span>, by<span class="op">=</span><span class="va">vs</span>, total<span class="op">=</span><span class="cn">TRUE</span>, </span>
 <span>           percent_pattern<span class="op">=</span><span class="va">pp</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span> </span>
@@ -402,10 +412,10 @@ have to pass a list with names <code>body</code>,
 <span><span class="co">#&gt; [1] "{n} ({p_tot} / {p_row} / {p_col})"</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $total_row</span></span>
-<span><span class="co">#&gt; [1] "{n} ({p_col})"</span></span>
+<span><span class="co">#&gt; [1] "{n} ({p_row})"</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $total_col</span></span>
-<span><span class="co">#&gt; [1] "{n} ({p_row})"</span></span>
+<span><span class="co">#&gt; [1] "{n} ({p_col})"</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $total_all</span></span>
 <span><span class="co">#&gt; [1] "{n} ({p_tot})"</span></span>
@@ -414,10 +424,10 @@ have to pass a list with names <code>body</code>,
 <span><span class="co">#&gt; [1] "{n} ({p_col_na})"</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $total_row</span></span>
-<span><span class="co">#&gt; [1] "{n} ({p_col_na})"</span></span>
+<span><span class="co">#&gt; [1] "{n} ({p_row_na})"</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $total_col</span></span>
-<span><span class="co">#&gt; [1] "{n} ({p_row_na})"</span></span>
+<span><span class="co">#&gt; [1] "{n} ({p_col_na})"</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $total_all</span></span>
 <span><span class="co">#&gt; [1] "{n} ({p_tot_na})"</span></span></code></pre></div>
@@ -483,14 +493,14 @@ you need.</p>
 </tr>
 <tr style="overflow-wrap:break-word;">
 <td class="cl-de4c6a5f"><p class="cl-ee857103"><span class="cl-5430bca3">6</span></p></td>
-<td class="cl-de4c6a5f"><p class="cl-ee857103"><span class="cl-5430bca3">N=0</span><br><span class="cl-5430bca3">Cell: p = 0% (0/20) [1e-15%; 16%]</span><br><span class="cl-5430bca3">Col: p = 0% (0/7) [0%; 35%]</span><br><span class="cl-5430bca3">Row: p = 0% (0/1) [0%; 79%]</span><br><br><span class="cl-5430bca3">Cell (NA): p = 0% (0/32) [0%; 11%]</span><br><span class="cl-5430bca3">Col (NA): p = 0% (0/9) [0%; 30%]</span><br><span class="cl-5430bca3">Row (NA): p = 0% (0/4) [0%; 49%]</span></p></td>
+<td class="cl-de4c6a5f"><p class="cl-ee857103"><span class="cl-5430bca3">N=0</span><br><span class="cl-5430bca3">Cell: p = 0% (0/20) [0%; 16%]</span><br><span class="cl-5430bca3">Col: p = 0% (0/7) [0%; 35%]</span><br><span class="cl-5430bca3">Row: p = 0% (0/1) [0%; 79%]</span><br><br><span class="cl-5430bca3">Cell (NA): p = 0% (0/32) [0%; 11%]</span><br><span class="cl-5430bca3">Col (NA): p = 0% (0/9) [0%; 30%]</span><br><span class="cl-5430bca3">Row (NA): p = 0% (0/4) [0%; 49%]</span></p></td>
 <td class="cl-de4c6a5f"><p class="cl-ee857103"><span class="cl-5430bca3">N=1</span><br><span class="cl-5430bca3">Cell: p = 5% (1/20) [1%; 24%]</span><br><span class="cl-5430bca3">Col: p = 8% (1/13) [1%; 33%]</span><br><span class="cl-5430bca3">Row: p = 100% (1/1) [21%; 100%]</span><br><br><span class="cl-5430bca3">Cell (NA): p = 3% (1/32) [1%; 16%]</span><br><span class="cl-5430bca3">Col (NA): p = 7% (1/15) [1%; 30%]</span><br><span class="cl-5430bca3">Row (NA): p = 25% (1/4) [5%; 70%]</span></p></td>
 <td class="cl-de4c6a5f"><p class="cl-ee857103"><span class="cl-5430bca3">3</span></p></td>
 <td class="cl-de4c6a5f"><p class="cl-ee857103"><span class="cl-5430bca3">N=4</span><br><span class="cl-5430bca3">Col: p = 15% (4/27) [6%; 32%]</span><br><span class="cl-5430bca3">Col (NA): p = 13% (4/32) [5%; 28%]</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
 <td class="cl-de4c6a5f"><p class="cl-ee857103"><span class="cl-5430bca3">8</span></p></td>
-<td class="cl-de4c6a5f"><p class="cl-ee857103"><span class="cl-5430bca3">N=0</span><br><span class="cl-5430bca3">Cell: p = 0% (0/20) [1e-15%; 16%]</span><br><span class="cl-5430bca3">Col: p = 0% (0/7) [0%; 35%]</span><br><span class="cl-5430bca3">Row: p = 0% (0/11) [0%; 26%]</span><br><br><span class="cl-5430bca3">Cell (NA): p = 0% (0/32) [0%; 11%]</span><br><span class="cl-5430bca3">Col (NA): p = 0% (0/9) [0%; 30%]</span><br><span class="cl-5430bca3">Row (NA): p = 0% (0/13) [0%; 23%]</span></p></td>
+<td class="cl-de4c6a5f"><p class="cl-ee857103"><span class="cl-5430bca3">N=0</span><br><span class="cl-5430bca3">Cell: p = 0% (0/20) [0%; 16%]</span><br><span class="cl-5430bca3">Col: p = 0% (0/7) [0%; 35%]</span><br><span class="cl-5430bca3">Row: p = 0% (0/11) [0%; 26%]</span><br><br><span class="cl-5430bca3">Cell (NA): p = 0% (0/32) [0%; 11%]</span><br><span class="cl-5430bca3">Col (NA): p = 0% (0/9) [0%; 30%]</span><br><span class="cl-5430bca3">Row (NA): p = 0% (0/13) [0%; 23%]</span></p></td>
 <td class="cl-de4c6a5f"><p class="cl-ee857103"><span class="cl-5430bca3">N=11</span><br><span class="cl-5430bca3">Cell: p = 55% (11/20) [34%; 74%]</span><br><span class="cl-5430bca3">Col: p = 85% (11/13) [58%; 96%]</span><br><span class="cl-5430bca3">Row: p = 100% (11/11) [74%; 100%]</span><br><br><span class="cl-5430bca3">Cell (NA): p = 34% (11/32) [20%; 52%]</span><br><span class="cl-5430bca3">Col (NA): p = 73% (11/15) [48%; 89%]</span><br><span class="cl-5430bca3">Row (NA): p = 85% (11/13) [58%; 96%]</span></p></td>
 <td class="cl-de4c6a5f"><p class="cl-ee857103"><span class="cl-5430bca3">2</span></p></td>
 <td class="cl-de4c6a5f"><p class="cl-ee857103"><span class="cl-5430bca3">N=13</span><br><span class="cl-5430bca3">Col: p = 48% (13/27) [31%; 66%]</span><br><span class="cl-5430bca3">Col (NA): p = 41% (13/32) [26%; 58%]</span></p></td>
