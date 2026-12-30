@@ -11,7 +11,9 @@ body_add_figure(
   legend = attr(x, "legend"),
   bookmark = NULL,
   legend_position = c("after", "before"),
-  legend_args = list()
+  legend_args = list(),
+  landscape = FALSE,
+  narrow = FALSE
 )
 }
 \arguments{
@@ -28,12 +30,18 @@ body_add_figure(
 \item{legend_args}{Additional named arguments passed to the corresponding legend helper.}
 
 \item{bookmark}{Optional Word bookmark name for the legend.}
+\item{landscape}{If \code{TRUE}, use landscape orientation for the content and its legend. Otherwise retain the current orientation.}
+
+\item{narrow}{If \code{TRUE}, use 1 cm page margins. A positive numeric vector of length two sets horizontal and vertical margins in cm. \code{FALSE} retains the current margins.}
 }
 \value{
 The docx object \code{doc}.
 }
 \description{
 Add a figure to an officer document
+}
+\details{
+Page layout changes are supported when appending at the end of the document. They apply to the content and its legend only.
 }
 \seealso{
 \code{\link[=body_add_gg2]{body_add_gg2()}}, \code{\link[=body_add_img2]{body_add_img2()}}

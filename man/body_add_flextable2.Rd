@@ -12,7 +12,9 @@ body_add_flextable2(
   ...,
   legend = attr(x, "legend"),
   legend_position = c("before", "after"),
-  legend_args = list()
+  legend_args = list(),
+  landscape = FALSE,
+  narrow = FALSE
 )
 }
 \arguments{
@@ -31,6 +33,9 @@ body_add_flextable2(
 \item{legend_position}{Position of the legend relative to the content.}
 
 \item{legend_args}{Additional named arguments passed to the corresponding legend helper.}
+\item{landscape}{If \code{TRUE}, use landscape orientation for the content and its legend. Otherwise retain the current orientation.}
+
+\item{narrow}{If \code{TRUE}, use 1 cm page margins. A positive numeric vector of length two sets horizontal and vertical margins in cm. \code{FALSE} retains the current margins.}
 }
 \value{
 The docx object \code{doc}
@@ -41,6 +46,9 @@ Extends \code{body_add_flextable()} by adding:
 \item a legend (if \code{x} has a \code{"legend"} attribute), via \code{\link[=body_add_table_legend]{body_add_table_legend()}}
 \item an optional empty line after the table
 }
+}
+\details{
+Page layout changes are supported when appending at the end of the document. They apply to the content and its legend only.
 }
 \examples{
 library(officer)

@@ -15,7 +15,9 @@ body_add_img2(
   legend = NULL,
   bookmark = NULL,
   legend_position = c("after", "before"),
-  legend_args = list()
+  legend_args = list(),
+  landscape = FALSE,
+  narrow = FALSE
 )
 }
 \arguments{
@@ -38,12 +40,18 @@ body_add_img2(
 \item{legend_args}{Additional named arguments passed to the corresponding legend helper.}
 
 \item{bookmark}{Optional Word bookmark name for the legend.}
+\item{landscape}{If \code{TRUE}, use landscape orientation for the content and its legend. Otherwise retain the current orientation.}
+
+\item{narrow}{If \code{TRUE}, use 1 cm page margins. A positive numeric vector of length two sets horizontal and vertical margins in cm. \code{FALSE} retains the current margins.}
 }
 \value{
 The docx object \code{doc}
 }
 \description{
 Alternative to \code{\link[officer:body_add_img]{officer::body_add_img()}} which adds a \code{units} choice
+}
+\details{
+Page layout changes are supported when appending at the end of the document. They apply to the content and its legend only.
 }
 \examples{
 img.file = file.path( R.home("doc"), "html", "logo.jpg" )
