@@ -192,6 +192,7 @@ summarize_categorical_by = function(x, by,
         n_row_na=n_tot_na,
         p_col_na=n_col_na/n_tot_na,
         p_row_na=p_col_na, p_tot_na=p_col_na,
+        n_col=n_tot, n_col_na=n_tot_na,
         across(c(p_col, p_row, p_tot), ~ifelse(is.na(by), NA, .x))
       ) %>%
       getTableCI(digits=digits) %>%

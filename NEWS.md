@@ -5,6 +5,8 @@ Crosstables for descriptive analyses. See documentation at <https://danchaltiel.
 
 #### Bug fixes and improvements
 
+-   Fix categorical total-row column denominators and Wilson confidence intervals. (#155)
+
 -   Fix date/time standard deviations and inconsistent duration units. (#151)
 
 -   Report actual correlation confidence levels and accurate exact/approximate test method labels; respect test display options for correlations. (#147)
