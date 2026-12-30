@@ -38,7 +38,7 @@ cross_by = function(data_x, data_y, funs, funs_arg, percent_pattern, total, perc
     }
 
 
-    if(showNA=="no"){
+    if(showNA=="no" && !is.Surv(.x)){
       if(is.null(data_y)){
         data_x = data_x %>% filter(!is.na(data_x[[.y]]))
       } else {
@@ -48,7 +48,10 @@ cross_by = function(data_x, data_y, funs, funs_arg, percent_pattern, total, perc
       }
     }
 
-    if(is.list(.x)){
+    if(is.Surv(.x) && !identical(attr(.x, "type"), "right")){
+      errors[[.y]] = data.frame(name=.y, class=glue("Surv, type={attr(.x, 'type')}"))
+      return(NULL)
+    } else if(is.list(.x)){
       rtn=NULL
     } else if(is.numeric.and.not.surv(.x) || is.date(.x) || is.period(.x)){
       rtn=cross_numeric(data_x[.y], data_y, funs=funs, funs_arg=funs_arg,
