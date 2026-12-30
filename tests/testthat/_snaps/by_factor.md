@@ -836,10 +836,10 @@
       {n} ({p_row})
       
       $total_row
-      [1] "{n} ({p_col})"
+      [1] "{n} ({p_row})"
       
       $total_col
-      [1] "{n} ({p_row})"
+      [1] "{n} ({p_col})"
       
       $total_all
       [1] "{n} ({p_tot})"
@@ -851,10 +851,10 @@
       [1] "{n} ({p_row_na})"
       
       $total_row
-      [1] "{n} ({p_col_na})"
+      [1] "{n} ({p_row_na})"
       
       $total_col
-      [1] "{n} ({p_row_na})"
+      [1] "{n} ({p_col_na})"
       
       $total_all
       [1] "{n} ({p_tot_na})"
@@ -866,10 +866,10 @@
       {n} ({p_tot} / {p_col} / {p_row})
       
       $total_row
-      [1] "{n} ({p_col})"
+      [1] "{n} ({p_row})"
       
       $total_col
-      [1] "{n} ({p_row})"
+      [1] "{n} ({p_col})"
       
       $total_all
       [1] "{n} ({p_tot})"
@@ -881,10 +881,10 @@
       [1] "{n} ({p_tot_na} / {p_col_na} / {p_row_na})"
       
       $total_row
-      [1] "{n} ({p_col_na})"
+      [1] "{n} ({p_row_na})"
       
       $total_col
-      [1] "{n} ({p_row_na})"
+      [1] "{n} ({p_col_na})"
       
       $total_all
       [1] "{n} ({p_tot_na})"
@@ -896,10 +896,10 @@
       [1] "{n} ({p_row} / {p_col})"
       
       $total_row
-      [1] "{n} ({p_col})"
+      [1] "{n} ({p_row})"
       
       $total_col
-      [1] "{n} ({p_row})"
+      [1] "{n} ({p_col})"
       
       $total_all
       [1] "{n} ({p_tot})"
@@ -911,10 +911,10 @@
       {n} ({p_row})
       
       $total_row
-      [1] "{n} ({p_col})"
+      [1] "{n} ({p_row})"
       
       $total_col
-      [1] "{n} ({p_row})"
+      [1] "{n} ({p_col})"
       
       $total_all
       [1] "{n} ({p_tot})"
@@ -926,10 +926,10 @@
       {n} ({p_tot} / {p_row} / {p_col})
       
       $total_row
-      [1] "{n} ({p_col})"
+      [1] "{n} ({p_row})"
       
       $total_col
-      [1] "{n} ({p_row})"
+      [1] "{n} ({p_col})"
       
       $total_all
       [1] "{n} ({p_tot})"
@@ -941,10 +941,10 @@
       {n} ({p_row} / {p_col})
       
       $total_row
-      [1] "{n} ({p_col})"
+      [1] "{n} ({p_row})"
       
       $total_col
-      [1] "{n} ({p_row})"
+      [1] "{n} ({p_col})"
       
       $total_all
       [1] "{n} ({p_tot})"
@@ -956,10 +956,10 @@
       {n} ({p_row} / {p_col})
       
       $total_row
-      [1] "{n} ({p_col})"
+      [1] "{n} ({p_row})"
       
       $total_col
-      [1] "{n} ({p_row})"
+      [1] "{n} ({p_col})"
       
       $total_all
       [1] "{n} ({p_tot})"
@@ -971,10 +971,10 @@
       {n} ({p_row})
       
       $total_row
-      [1] "{n} ({p_col})"
+      [1] "{n} ({p_row})"
       
       $total_col
-      [1] "{n} ({p_row})"
+      [1] "{n} ({p_col})"
       
       $total_all
       [1] "{n} ({p_tot})"
@@ -986,10 +986,10 @@
       {n} ({p_tot} / {p_col} / {p_row})
       
       $total_row
-      [1] "{n} ({p_col})"
+      [1] "{n} ({p_row})"
       
       $total_col
-      [1] "{n} ({p_row})"
+      [1] "{n} ({p_col})"
       
       $total_all
       [1] "{n} ({p_tot})"
