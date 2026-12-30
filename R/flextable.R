@@ -367,13 +367,13 @@ af = as_flextable.crosstable
 #' @importFrom flextable as_flextable flextable
 #' @importFrom utils browseURL
 peek = function(x, docx=getOption("crosstable_peek_docx", TRUE), ...) {
-  if(has_method(x, "as_flextable")){
-    x = as_flextable(x, ...)
-  } else if(!inherits(x, "flextable")){
-    x = flextable(x)
-  }
-  assert_class(x, "flextable")
   if(docx){
+    if(has_method(x, "as_flextable")){
+      x = as_flextable(x, ...)
+    } else if(!inherits(x, "flextable")){
+      x = flextable(x)
+    }
+    assert_class(x, "flextable")
     print(x, preview="docx")
   } else {
     x=as_workbook(x, ...)
