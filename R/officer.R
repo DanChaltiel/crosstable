@@ -733,7 +733,7 @@ body_add_gg2 = function(doc, value,
 #' Alternative to [flextable::body_add_flextable()]
 #'
 #' Extends `body_add_flextable()` by adding:
-#' - a legend, via [body_add_table_legend()]
+#' - a legend above the table, via [body_add_table_legend()]
 #' - an optional empty line after the table
 #'
 #' @param doc An `rdocx` object from **officer**.
@@ -742,7 +742,6 @@ body_add_gg2 = function(doc, value,
 #' @param append_line Whether to add an empty line after the table.
 #' @param ... Passed to [flextable::body_add_flextable()].
 #' @param legend Legend text. Defaults to the object's `"legend"` attribute; use `NULL` to omit the legend. Supports glue and Markdown syntax.
-#' @param legend_position Position of the legend relative to the content.
 #' @param legend_args Additional named arguments passed to [body_add_table_legend()].
 #'
 #' @return The docx object `doc`
@@ -757,26 +756,20 @@ body_add_gg2 = function(doc, value,
 #' doc = read_docx() %>%
 #'  body_add_normal("Text before") %>%
 #'  body_add_flextable2(ft, bookmark="iris",
-#'                      legend_args=list(legend_prefix="Study population: ")) %>%
+#'                      legend_args=list(legend_style="centered")) %>%
 #'  body_add_normal("Text after")
 #' write_and_open(doc)
 #' @importFrom cli cli_abort
 #' @importFrom flextable body_add_flextable
 body_add_flextable2 = function(doc, x, bookmark=NULL, append_line=TRUE, ...,
                                legend=attr(x, "legend"),
-                               legend_position=c("before", "after"), legend_args=list()){
+                               legend_args=list()){
   envir = parent.frame()
-  legend_position = match.arg(legend_position)
   if(is.null(x)){
     cli_abort("{caller_arg(x)} is NULL")
   }
-  if(legend_position=="before"){
-    doc = .add_content_legend(doc, legend, bookmark, legend_args, body_add_table_legend, envir)
-  }
+  doc = .add_content_legend(doc, legend, bookmark, legend_args, body_add_table_legend, envir)
   doc = body_add_flextable(doc, x, ...)
-  if(legend_position=="after"){
-    doc = .add_content_legend(doc, legend, bookmark, legend_args, body_add_table_legend, envir)
-  }
   if(isTRUE(append_line)){
     doc = body_add_normal(doc)
   }
@@ -784,6 +777,8 @@ body_add_flextable2 = function(doc, x, bookmark=NULL, append_line=TRUE, ...,
 }
 
 #' Add a figure to an officer document
+#'
+#' The legend is added below the figure, via [body_add_figure_legend()].
 #'
 #' @param doc An `rdocx` object from **officer**.
 #' @param x A ggplot object or an image filename.
@@ -794,7 +789,6 @@ body_add_flextable2 = function(doc, x, bookmark=NULL, append_line=TRUE, ...,
 #' @param ... Passed to [ggplot2::ggsave()] for ggplots or [officer::body_add_img()] for image files.
 #' @param bookmark Optional. Word bookmark name for the legend.
 #' @param legend Legend text. Defaults to the object's `"legend"` attribute; use `NULL` to omit the legend. Supports glue and Markdown syntax.
-#' @param legend_position Position of the legend relative to the content.
 #' @param legend_args Additional named arguments passed to [body_add_figure_legend()].
 #'
 #' @return The docx object `doc`.
@@ -820,9 +814,8 @@ body_add_figure2 = function(doc, x,
                             res=300, ...,
                             bookmark=NULL,
                             legend=attr(x, "legend"),
-                            legend_position=c("after", "before"), legend_args=list()){
+                            legend_args=list()){
   envir = parent.frame()
-  legend_position = match.arg(legend_position)
   units = match.arg(units, c("in", "cm", "mm"))
   if(inherits(x, "ggplot")){
     check_installed("ggplot2", reason="for function `body_add_figure2()` to work.")
@@ -840,15 +833,9 @@ body_add_figure2 = function(doc, x,
     cli_abort("{.arg x} must be a ggplot object or an image filename.")
   }
 
-  if(legend_position=="before"){
-    doc = .add_content_legend(doc, legend, bookmark, legend_args, body_add_figure_legend, envir)
-  }
   doc = do.call(body_add_img2, c(list(doc=doc, src=src, width=width, height=height,
                                      units=units, style=style), img_args))
-  if(legend_position=="after"){
-    doc = .add_content_legend(doc, legend, bookmark, legend_args, body_add_figure_legend, envir)
-  }
-  doc
+  .add_content_legend(doc, legend, bookmark, legend_args, body_add_figure_legend, envir)
 }
 
 #' @importFrom utils modifyList

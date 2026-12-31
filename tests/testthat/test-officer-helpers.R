@@ -5,15 +5,19 @@ test_that("table helpers support explicit and inherited legends", {
   attr(ft, "legend") = "Inherited"
   text = "Explicit"
   doc = body_add_flextable2(doc, ft, bookmark="tab1", legend="{text}",
-                            legend_args=list(legend_prefix="Study: "), append_line=FALSE)
+                            legend_args=list(legend_style="centered"), append_line=FALSE)
   doc = body_add_flextable2(doc, ft, legend=NULL, append_line=FALSE)
-  doc = body_add_flextable2(doc, ft, legend_position="after", append_line=FALSE)
+  doc = body_add_flextable2(doc, ft, append_line=FALSE)
   xml = officer::docx_body_xml(doc)
   ns = xml2::xml_ns(xml)
   nodes = xml2::xml_find_all(xml, "/w:document/w:body/*[self::w:p or self::w:tbl]", ns)
-  expect_equal(xml2::xml_name(nodes), c("p", "tbl", "tbl", "tbl", "p"))
-  expect_match(xml2::xml_text(nodes[[1]]), "Study: Explicit", fixed=TRUE)
-  expect_match(xml2::xml_text(nodes[[5]]), "Inherited", fixed=TRUE)
+  expect_equal(xml2::xml_name(nodes), c("p", "tbl", "tbl", "p", "tbl"))
+  expect_match(xml2::xml_text(nodes[[1]]), "Explicit", fixed=TRUE)
+  styles = officer::styles_info(doc, type="paragraph")
+  centered = styles$style_id[styles$style_name=="centered"]
+  style = xml2::xml_find_first(nodes[[1]], "w:pPr/w:pStyle", ns)
+  expect_equal(xml2::xml_attr(style, "w:val", ns), centered)
+  expect_match(xml2::xml_text(nodes[[4]]), "Inherited", fixed=TRUE)
   expect_true("tab1" %in% officer::docx_bookmarks(doc))
 })
 
@@ -57,12 +61,11 @@ test_that("ggplots support inherited legends and explicit dimensions", {
   p = ggplot2::ggplot(iris, ggplot2::aes(Sepal.Length, Petal.Length)) +
     ggplot2::geom_point()
   attr(p, "legend") = "Plot legend"
-  doc = body_add_figure2(officer::read_docx(), p, w=3, h=3, units="in", res=72,
-                         legend_position="before")
+  doc = body_add_figure2(officer::read_docx(), p, w=3, h=3, units="in", res=72)
   xml = officer::docx_body_xml(doc)
   ns = xml2::xml_ns(xml)
   pars = xml2::xml_find_all(xml, "/w:document/w:body/w:p", ns)
   expect_length(pars, 2)
-  expect_match(xml2::xml_text(pars[[1]]), "Plot legend", fixed=TRUE)
-  expect_length(xml2::xml_find_all(pars[[2]], ".//w:drawing", ns), 1)
+  expect_match(xml2::xml_text(pars[[2]]), "Plot legend", fixed=TRUE)
+  expect_length(xml2::xml_find_all(pars[[1]], ".//w:drawing", ns), 1)
 })

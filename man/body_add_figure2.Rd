@@ -15,7 +15,6 @@ body_add_figure2(
   ...,
   bookmark = NULL,
   legend = attr(x, "legend"),
-  legend_position = c("after", "before"),
   legend_args = list()
 )
 }
@@ -38,8 +37,6 @@ body_add_figure2(
 
 \item{legend}{Legend text. Defaults to the object's \code{"legend"} attribute; use \code{NULL} to omit the legend. Supports glue and Markdown syntax.}
 
-\item{legend_position}{Position of the legend relative to the content.}
-
 \item{legend_args}{Additional named arguments passed to \code{\link[=body_add_figure_legend]{body_add_figure_legend()}}.}
 }
 \value{
@@ -47,6 +44,9 @@ The docx object \code{doc}.
 }
 \description{
 Add a figure to an officer document
+}
+\details{
+The legend is added below the figure, via \code{\link[=body_add_figure_legend]{body_add_figure_legend()}}.
 }
 \examples{
 library(officer)
