@@ -743,6 +743,7 @@ body_add_gg2 = function(doc, value,
 #' @param ... Passed to [flextable::body_add_flextable()].
 #' @param legend Legend text. Defaults to the object's `"legend"` attribute; use `NULL` to omit the legend. Supports glue and Markdown syntax.
 #' @param legend_args Additional named arguments passed to [body_add_table_legend()].
+#'   For example, `legend_args=list(legend_style="centered")`.
 #'
 #' @return The docx object `doc`
 #' @export
@@ -783,13 +784,15 @@ body_add_flextable2 = function(doc, x, bookmark=NULL, append_line=TRUE, ...,
 #' @param doc An `rdocx` object from **officer**.
 #' @param x A ggplot object or an image filename.
 #' @param width,height Width and height of the figure. Can be abbreviated to w and h.
-#' @param units Units for width and height.
-#' @param style Paragraph style.
+#'   Defaults can be set via `fig_width` and `fig_height` in [crosstable_options()].
+#' @param units Units for width and height. Defaults to the `units` option in [crosstable_options()].
+#' @param style Paragraph style. Defaults to the `style_image` option in [crosstable_options()] or the document's default paragraph style.
 #' @param res Resolution of the PNG image in ppi for ggplots.
 #' @param ... Passed to [ggplot2::ggsave()] for ggplots or [officer::body_add_img()] for image files.
 #' @param bookmark Optional. Word bookmark name for the legend.
 #' @param legend Legend text. Defaults to the object's `"legend"` attribute; use `NULL` to omit the legend. Supports glue and Markdown syntax.
 #' @param legend_args Additional named arguments passed to [body_add_figure_legend()].
+#'   For example, `legend_args=list(legend_style="centered")`.
 #'
 #' @return The docx object `doc`.
 #' @seealso [body_add_flextable2()]
@@ -807,14 +810,17 @@ body_add_flextable2 = function(doc, x, bookmark=NULL, append_line=TRUE, ...,
 #'                                     par_after=TRUE))
 #' #write_and_open(doc)
 body_add_figure2 = function(doc, x,
-                            width=getOption("crosstable_fig_width", getOption("crosstable_gg_width", 6)),
-                            height=getOption("crosstable_fig_height", getOption("crosstable_gg_height", 5)),
-                            units=getOption("crosstable_units", "in"),
-                            style=getOption("crosstable_style_image", doc$default_styles$paragraph),
+                            width=6, height=5, units="in",
+                            style=doc$default_styles$paragraph,
                             res=300, ...,
                             bookmark=NULL,
                             legend=attr(x, "legend"),
                             legend_args=list()){
+  if(missing(width)) width = getOption("crosstable_fig_width", getOption("crosstable_gg_width", 6))
+  if(missing(height)) height = getOption("crosstable_fig_height", getOption("crosstable_gg_height", 5))
+  if(missing(units)) units = getOption("crosstable_units", "in")
+  if(missing(style)) style = getOption("crosstable_style_image", doc$default_styles$paragraph)
+
   envir = parent.frame()
   units = match.arg(units, c("in", "cm", "mm"))
   if(inherits(x, "ggplot")){

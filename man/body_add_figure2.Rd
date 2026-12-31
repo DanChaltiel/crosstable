@@ -7,10 +7,10 @@
 body_add_figure2(
   doc,
   x,
-  width = getOption("crosstable_fig_width", getOption("crosstable_gg_width", 6)),
-  height = getOption("crosstable_fig_height", getOption("crosstable_gg_height", 5)),
-  units = getOption("crosstable_units", "in"),
-  style = getOption("crosstable_style_image", doc$default_styles$paragraph),
+  width = 6,
+  height = 5,
+  units = "in",
+  style = doc$default_styles$paragraph,
   res = 300,
   ...,
   bookmark = NULL,
@@ -23,11 +23,12 @@ body_add_figure2(
 
 \item{x}{A ggplot object or an image filename.}
 
-\item{width, height}{Width and height of the figure. Can be abbreviated to w and h.}
+\item{width, height}{Width and height of the figure. Can be abbreviated to w and h.
+Defaults can be set via \code{fig_width} and \code{fig_height} in \code{\link[=crosstable_options]{crosstable_options()}}.}
 
-\item{units}{Units for width and height.}
+\item{units}{Units for width and height. Defaults to the \code{units} option in \code{\link[=crosstable_options]{crosstable_options()}}.}
 
-\item{style}{Paragraph style.}
+\item{style}{Paragraph style. Defaults to the \code{style_image} option in \code{\link[=crosstable_options]{crosstable_options()}} or the document's default paragraph style.}
 
 \item{res}{Resolution of the PNG image in ppi for ggplots.}
 
@@ -37,7 +38,8 @@ body_add_figure2(
 
 \item{legend}{Legend text. Defaults to the object's \code{"legend"} attribute; use \code{NULL} to omit the legend. Supports glue and Markdown syntax.}
 
-\item{legend_args}{Additional named arguments passed to \code{\link[=body_add_figure_legend]{body_add_figure_legend()}}.}
+\item{legend_args}{Additional named arguments passed to \code{\link[=body_add_figure_legend]{body_add_figure_legend()}}.
+For example, \code{legend_args=list(legend_style="centered")}.}
 }
 \value{
 The docx object \code{doc}.

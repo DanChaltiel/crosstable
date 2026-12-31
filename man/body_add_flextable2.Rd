@@ -27,7 +27,8 @@ body_add_flextable2(
 
 \item{legend}{Legend text. Defaults to the object's \code{"legend"} attribute; use \code{NULL} to omit the legend. Supports glue and Markdown syntax.}
 
-\item{legend_args}{Additional named arguments passed to \code{\link[=body_add_table_legend]{body_add_table_legend()}}.}
+\item{legend_args}{Additional named arguments passed to \code{\link[=body_add_table_legend]{body_add_table_legend()}}.
+For example, \code{legend_args=list(legend_style="centered")}.}
 }
 \value{
 The docx object \code{doc}
