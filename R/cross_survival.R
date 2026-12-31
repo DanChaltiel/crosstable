@@ -105,9 +105,9 @@ summarize_survival_single = function(surv, times, digits, followup, showNA="ifan
 
 
 #' @importFrom checkmate assert_class
-#' @importFrom dplyr everything left_join mutate select
-#' @importFrom tibble tibble
-#' @importFrom tidyr replace_na
+#' @importFrom dplyr everything mutate select
+#' @importFrom purrr imap list_rbind
+#' @importFrom tidyr pivot_wider replace_na
 #' @keywords internal
 #' @noRd
 summarize_survival_by = function(surv, by, times, followup, total, digits, showNA,
@@ -134,21 +134,18 @@ summarize_survival_by = function(surv, by, times, followup, total, digits, showN
   show_missing = showNA=="always" || (showNA=="ifany" && anyNA(surv))
   showNA_x = if(show_missing) "always" else "no"
 
-  followup_label = missing_label = NULL
-  if(followup){
-    followup_label = "Median follow up [min ; max]"
-  }
-  if(show_missing){
-    missing_label = "NA"
-  }
-  variables = c(as.character(glue("t={as.character(times)}")),
-                followup_label, "Median survival", missing_label)
-  rtn = tibble(variable=variables)
-  groups = if(is.factor(by2)) levels(droplevels(by2)) else sort(unique(by2))
-  for(group in groups){
-    x = summarize_survival_single(surv[by2==group], times, digits, followup,
-                                  showNA=showNA_x)
-    rtn[[group]] = x$value
+  groups = split(seq_along(by2), by2, drop=TRUE)
+  if(length(groups)){
+    rtn = groups %>%
+      imap(~summarize_survival_single(surv[.x], times, digits, followup,
+                                     showNA=showNA_x) %>%
+             mutate(group=.y)) %>%
+      list_rbind() %>%
+      pivot_wider(names_from=group, values_from=value)
+  } else {
+    rtn = summarize_survival_single(surv, times, digits, followup,
+                                    showNA=showNA_x) %>%
+      select(variable)
   }
   if(showNA=="always" && !anyNA(by)){
     rtn[["NA"]] = "no NA"
