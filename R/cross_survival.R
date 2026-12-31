@@ -126,11 +126,11 @@ summarize_survival_by = function(surv, by, times, followup, total, digits, showN
   valid = !is.na(surv)
   groups = levels(factor(by2))
   valid_groups = unique(as.character(by2[valid]))
-  show_missing = showNA=="always" || (showNA=="ifany" && anyNA(surv))
+  show_missing = showNA=="always" || (showNA=="ifany" && any(!valid))
   showNA_x = if(show_missing) "always" else "no"
 
   if(length(valid_groups)<=1){
-    rtn = summarize_survival_single(surv[valid], times, digits, followup,
+    rtn = summarize_survival_single(surv, times, digits, followup,
                                     showNA="no")
     if(length(valid_groups)==1){
       cname = valid_groups[1]
@@ -186,12 +186,11 @@ summarize_survival_by = function(surv, by, times, followup, total, digits, showN
   }
 
   .tests=.effect=NULL
-  valid = !is.na(surv) & !is.na(by)
-  if(showNA=="no"){
-    surv = surv[valid]
-    by = by[valid]
-  }
-  if(length(unique(by[!is.na(surv) & !is.na(by)]))>1){
+  if(length(unique(by[valid & !is.na(by)]))>1){
+    if(showNA=="no" && (test || effect)){
+      surv = surv[valid]
+      by = by[valid]
+    }
     if(effect){
       e = effect_args$effect_survival(surv, by, effect_args$conf_level)
       .effect = effect_args$effect_display(e, digits=effect_args$digits)
