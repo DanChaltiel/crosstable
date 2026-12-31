@@ -15,10 +15,12 @@
 
 ## Design and scope
 
+- Before modifying existing code, understand its purpose, control flow, assumptions, and the behavior of the functions it calls. Identify what is actually incorrect and determine the smallest set of changes needed to fix it.
+- Preserve working algorithms, helpers, and coding patterns. Reuse existing functionality rather than reimplementing it.
 - Favor simple, readable solutions over premature abstractions, optimizations, or excessive defensive programming.
-- Avoid speculative support for marginal use cases, particularly when it introduces dependencies or complexity.
-- Keep changes focused. Discuss unrelated improvements rather than including them in the current PR.
+- Avoid speculative support for marginal use cases. Discuss non-essential refactoring and unrelated improvements before implementing them.
 - Preserve existing behavior, API, and statistical conventions unless changing them is explicitly within scope.
+- Before committing, critically review every added or modified operation. Check whether it is necessary, already performed elsewhere, or could be expressed more simply using existing code. Remove unjustified changes and minimize maintainer review time.
 
 ## NSE and data masking
 

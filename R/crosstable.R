@@ -24,13 +24,13 @@ crosstable_caller = rlang::env()
 #' @param percent_digits Number of digits for percentages.
 #' @param num_digits Number of digits for numeric summaries.
 #' @param unique_numeric The number of non-missing different levels a variable should have to be considered as numeric.
-#' @param showNA Whether to show NA in categorical variables (one of \code{c("ifany", "always", "no")}, like in \code{table()}).
+#' @param showNA Whether to show NA in categorical and survival variables (one of \code{c("ifany", "always", "no")}, like in \code{table()}).
 #' @param label Whether to show labels. See [import_labels()] or [set_label()]for how to add labels to the dataset columns.
 #' @param cor_method One of `c("pearson", "kendall", "spearman")` to indicate which correlation coefficient is to be used.
 #' @param drop_levels Whether to drop unused levels of factor variables. Logical variables being described are treated as factors with levels `FALSE` and `TRUE`. Default to `FALSE`.
 #' @param remove_zero_percent Whether to remove proportions when `n==0`. Default to `FALSE`.
 #' @param times When using formula with [survival::Surv()] objects, which times to summarize.
-#' @param followup When using formula with [survival::Surv()] objects, whether to display follow-up time.
+#' @param followup When using formula with [survival::Surv()] objects, whether to display reverse Kaplan-Meier median follow-up and the range of observed survival times.
 #' @param test Whether to perform tests.
 #' @param test_args See \code{\link{crosstable_test_args}} to override default testing behaviour.
 #' @param effect Whether to compute a effect measure.

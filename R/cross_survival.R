@@ -21,7 +21,7 @@ cross_survival=function(data_x, data_y, showNA, total, label, surv_digits, times
 
   if(is.null(data_y)){
     rtn=summarize_survival_single(data_x[[1]], times=times, followup=followup,
-                                  digits=surv_digits)
+                                  digits=surv_digits, showNA=showNA)
   } else if(is.character.or.factor(data_y[[1]])){
     rtn=summarize_survival_by(data_x[[1]], data_y[[1]], times=times, followup=followup,
                               digits=surv_digits, total=total, showNA=showNA, test=test,
@@ -41,54 +41,73 @@ cross_survival=function(data_x, data_y, showNA, total, label, surv_digits, times
 
 
 
-#' @importFrom dplyr everything mutate pull select summarise
 #' @importFrom glue glue
 #' @importFrom tibble tibble
 #' @keywords internal
 #' @noRd
-summarize_survival_single = function(surv, times, digits, followup) {
-  stopifnot(is.Surv(surv))
+summarize_survival_single = function(surv, times, digits, followup, showNA="ifany") {
+  stopifnot(is.Surv(surv), identical(attr(surv, "type"), "right"))
+  missing = is.na(surv)
+  n_na = sum(missing)
+  surv = surv[!missing]
+  show_missing = showNA=="always" || (showNA=="ifany" && n_na>0)
+
+  if(nrow(surv)==0){
+    times = sort(unique(times), na.last=TRUE)
+    followup_label = NULL
+    if(followup){
+      followup_label = "Median follow up [min ; max]"
+    }
+    variables = c(as.character(glue("t={as.character(times)}")),
+                  followup_label, "Median survival")
+    rtn = tibble(variable=variables, value=NA_character_)
+    if(show_missing){
+      rtn = rbind(rtn, c("NA", as.character(n_na)))
+    }
+    return(rtn)
+  }
+
   fit = survival::survfit(surv~1)
+  if(is.null(times)) times = fit$time
+  times = sort(unique(times), na.last=TRUE)
 
-  if (followup) {
-    surv_fu = surv
-    surv_fu[,2] = 1-surv_fu[,2]
-    fit_fu = survival::survfit(surv_fu~1)
-  }
-
-  if (is.null(times)) {
-    times = fit$time
-  }
-  times = sort(unique(times), na.last = TRUE)
-
-  x = summary(fit, times = times, extend = TRUE)
+  x = summary(fit, times=times, extend=TRUE)
   x$surv[x$n.risk == 0 & x$surv > 0] = NA_real_
-  counts = glue("{surv} ({event}/{risk})", surv=format_fixed(x$surv, digits), event=x$n.event, risk=x$n.risk)
-  rtn = tibble(variable=paste0("t=", times), value=as.character(counts))
+  counts = glue("{surv} ({event}/{risk})", surv=format_fixed(x$surv, digits),
+                event=x$n.event, risk=x$n.risk)
+  rtn = tibble(variable=as.character(glue("t={times}")),
+               value=as.character(counts))
 
-  if (followup) {
-    #TODO unité ?
-    mediansuiv = round(summary(fit_fu)$table["median"], digits = digits)
-    suiv=tibble(time=surv[,1], status=surv[,2]) %>%
-      summarise(minsuiv=min(.data$time[.data$status==0]), maxsuiv=max(.data$time)) %>%
-      mutate(x=glue("{mediansuiv} [{minsuiv} ; {maxsuiv}]")) %>%
-      pull(x) %>% as.character
-    rtn=rbind(rtn, c("Median follow up [min ; max]", suiv))
+  if(followup){
+    fit_fu = survival::survfit(.reverse_surv(surv)~1)
+    median_fu = summary(fit_fu)$table["median"]
+    suiv = .format_followup(surv, median_fu, digits)
+    rtn = rbind(rtn, c("Median follow up [min ; max]", suiv))
   }
-  rtn=rbind(rtn, c("Median survival", x$table["median"]))
-  rtn %>%
-    select("variable", everything())
+  rtn = rbind(rtn, c("Median survival", x$table["median"]))
+  if(show_missing){
+    rtn = rbind(rtn, c("NA", as.character(n_na)))
+  }
+  rtn
 }
 
 
+.reverse_surv = function(surv) {
+  surv[, 2] = 1 - surv[, 2]
+  surv
+}
+
+.format_followup = function(surv, median, digits) {
+  times = surv[!is.na(surv), 1]
+  bounds = if(length(times)) range(times) else c(NA_real_, NA_real_)
+  as.character(glue("{round(median, digits)} [{bounds[1]} ; {bounds[2]}]"))
+}
 
 
-
-#' @importFrom checkmate assert assert_class
-#' @importFrom dplyr everything group_by left_join mutate pull rename row_number select summarise
+#' @importFrom checkmate assert_class
+#' @importFrom dplyr all_of bind_rows everything left_join mutate rename select summarise
 #' @importFrom glue glue
-#' @importFrom rlang set_names
-#' @importFrom stats complete.cases
+#' @importFrom stringr str_remove
 #' @importFrom tibble tibble
 #' @importFrom tidyr pivot_wider replace_na
 #' @keywords internal
@@ -96,77 +115,111 @@ summarize_survival_single = function(surv, times, digits, followup) {
 summarize_survival_by = function(surv, by, times, followup, total, digits, showNA,
                                  test, test_args, effect, effect_args) {
   assert_class(surv, "Surv")
-  by2 = by
-
-  if(showNA!="no") {
-    by2 = replace_na(as.character(by), "NA")
+  if(showNA=="no"){
+    keep = !is.na(by)
+    surv = surv[keep]
+    by = by[keep]
+    by2 = by
   } else {
-    complete = complete.cases(surv, by)
-    surv = surv[complete]
-    by2 = by2[complete]
+    by2 = replace_na(as.character(by), "NA")
   }
 
-  if(length(unique(by2))==1){
-    cname = as.character(unique(by2))
-    rtn = summarize_survival_single(surv, times, digits, followup)
-    rtn = rtn %>%
-      rename(!!cname:="value") %>%
-      mutate(test=if(test) "No test" else NULL,
-             effect=if(effect) "No Effect" else NULL) %>%
-      select("variable", everything())
-    return(rtn)
+  valid = !is.na(surv)
+  groups = levels(factor(by2))
+  valid_groups = unique(as.character(by2[valid]))
+  show_missing = showNA=="always" || (showNA=="ifany" && any(!valid))
+
+  if(length(valid_groups)<=1){
+    rtn = summarize_survival_single(surv, times, digits, followup,
+                                    showNA="no")
+    if(length(valid_groups)==1){
+      cname = valid_groups[1]
+      rtn = rename(rtn, !!cname:="value")
+    } else {
+      rtn = select(rtn, variable)
+    }
+  } else {
+    fit = survival::survfit(surv~by2)
+    if(is.null(times)) times = fit$time
+    times = sort(unique(times), na.last=TRUE)
+    x = summary(fit, times=times, extend=TRUE)
+    x$surv[x$n.risk == 0 & x$surv > 0] = NA_real_
+
+    counts = glue("{surv} ({event}/{risk})",
+                  surv=format_fixed(x$surv, digits),
+                  event=x$n.event, risk=x$n.risk)
+    survival_rows = tibble(
+      variable=as.character(glue("t={x$time}")),
+      by=str_remove(x$strata, "^by2="),
+      value=as.character(counts)
+    )
+
+    followup_row = NULL
+    if(followup){
+      surv_fu = .reverse_surv(surv)
+      fit_fu = survival::survfit(surv_fu~by2)
+      mediansuiv = summary(fit_fu)$table[, "median"]
+      names(mediansuiv) = str_remove(names(mediansuiv), "^by2=")
+      suiv = split(which(valid), by2[valid], drop=TRUE) %>%
+        purrr::imap_chr(~.format_followup(surv[.x], mediansuiv[[.y]], digits))
+      followup_row = tibble(
+        variable="Median follow up [min ; max]",
+        by=names(suiv),
+        value=unname(suiv)
+      )
+    }
+
+    median_row = tibble(
+      variable="Median survival",
+      by=str_remove(rownames(x$table), "^by2="),
+      value=as.character(x$table[, "median"])
+    )
+
+    rtn = bind_rows(survival_rows, followup_row, median_row) %>%
+      pivot_wider(names_from=by, values_from=value)
   }
 
-  fit = survival::survfit(surv~by2)
-  if(is.null(times)) times = fit$time
-  times = sort(unique(times), na.last = TRUE)
-  x = summary(fit, times=times, extend=TRUE)
-  x$surv[x$n.risk == 0 & x$surv > 0] = NA_real_
-  assert(length(unique(x$strata))>1) #should not happen since by2!=NULL
-
-  counts = glue("{surv} ({event}/{risk})",
-                surv=format_fixed(x$surv, digits),
-                event=x$n.event, risk=x$n.risk)
-  rtn = tibble(count=as.character(counts), by=x$strata) %>%
-    group_by(by) %>% mutate(x=row_number()) %>%
-    # mutate(across(by, ~stringr::str_remove(.x, ".*="))) %>%
-    pivot_wider(names_from = "by", values_from = "count") %>%
-    select(-x) %>%
-    set_names(names(table(by2))) %>%
-    mutate(variable=paste0("t=", times)) %>%
-    select("variable", everything())
-
-  if (followup) {
-    surv_fu = surv
-    surv_fu[,2] = 1-surv_fu[,2]
-    fit_fu = survival::survfit(surv_fu~by2)
-    mediansuiv = round(summary(fit_fu)$table[, "median"], digits = digits)
-    suiv=tibble(time=surv[,1], status=surv[,2], by=by2) %>%
-      group_by(by) %>%
-      summarise(minsuiv=suppressWarnings(min(.data$time[.data$status==0])),
-                maxsuiv=suppressWarnings(max(.data$time))) %>%
-      mutate(x=glue("{mediansuiv} [{minsuiv} ; {maxsuiv}]")) %>%
-      pull(x) %>% as.character
-    rtn=rbind(rtn, c("Median follow up [min ; max]", suiv))
+  if(show_missing){
+    missing = tibble(by=by2, missing=!valid) %>%
+      summarise(value=as.character(sum(missing)), .by=by) %>%
+      mutate(variable="NA") %>%
+      pivot_wider(names_from=by, values_from=value)
+    rtn = bind_rows(rtn, missing)
   }
-  rtn=rbind(rtn, c("Median survival", x$table[,"median"]))
+
+  empty_groups = setdiff(groups, names(rtn))
+  if(length(empty_groups)){
+    rtn[empty_groups] = NA_character_
+  }
+  rtn = select(rtn, variable, all_of(groups))
+  if(showNA=="always" && !anyNA(by) && !"NA" %in% groups){
+    rtn[["NA"]] = "no NA"
+  }
 
   .tests=.effect=NULL
-  if (effect) {
-    e = effect_args$effect_survival(surv, by, effect_args$conf_level)
-    .effect = effect_args$effect_display(e, digits = effect_args$digits)
+  if(length(unique(by[valid & !is.na(by)]))>1){
+    if(showNA=="no" && (test || effect)){
+      surv = surv[valid]
+      by = by[valid]
+    }
+    if(effect){
+      e = effect_args$effect_survival(surv, by, effect_args$conf_level)
+      .effect = effect_args$effect_display(e, digits=effect_args$digits)
+    }
+    if(test){
+      .tests = test_args$test_display(test_args$test_survival(surv~by),
+                                      digits=test_args$plim, method=test_args$show_method)
+    }
+  } else {
+    if(test) .tests = "No test"
+    if(effect) .effect = "No Effect"
   }
-  if (test) {
-    .tests = test_args$test_display(test_args$test_survival(surv~by),
-                                    digits = test_args$plim, method = test_args$show_method)
-  }
-  if (1 %in% total) {
-    rtn_tot = summarize_survival_single(surv, times, digits, followup) %>%
+  if(1 %in% total){
+    rtn_tot = summarize_survival_single(surv, times, digits, followup,
+                                         showNA=showNA) %>%
       rename(Total="value")
-    rtn = left_join(rtn, rtn_tot, by=c("variable"))
+    rtn = left_join(rtn, rtn_tot, by="variable")
   }
-
-
   rtn %>% mutate(test=.tests, effect=.effect) %>%
     select("variable", everything())
 }

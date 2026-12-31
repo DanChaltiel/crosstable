@@ -80,6 +80,7 @@
       14 surv Dummy survival (disp/am)           t=200       0.17 (2/1)      0.73 (4/11)       1.00 (0/4)
       15 surv Dummy survival (disp/am)           t=400         NA (0/0)       0.52 (2/4)         NA (0/0)
       16 surv Dummy survival (disp/am) Median survival             95.1             <NA>             <NA>
+      17 surv Dummy survival (disp/am)              NA                0                0                0
 
 # showNA without NA in by
 
@@ -160,11 +161,12 @@
       9   cyl      Number of cylinders               6       3 (75.00%)       1 (25.00%)     0
       10  cyl      Number of cylinders               8      11 (84.62%)       2 (15.38%)     0
       11  cyl      Number of cylinders              NA                2                3     0
-      12 surv Dummy survival (disp/am)             t=0      1.00 (0/19)      1.00 (0/13)  <NA>
-      13 surv Dummy survival (disp/am)           t=100      1.00 (0/19)       0.62 (5/8)  <NA>
-      14 surv Dummy survival (disp/am)           t=200      1.00 (0/14)       0.15 (6/2)  <NA>
-      15 surv Dummy survival (disp/am)           t=400       1.00 (0/4)          0 (2/0)  <NA>
-      16 surv Dummy survival (disp/am) Median survival             <NA>            120.3  <NA>
+      12 surv Dummy survival (disp/am)             t=0      1.00 (0/19)      1.00 (0/13) no NA
+      13 surv Dummy survival (disp/am)           t=100      1.00 (0/19)       0.62 (5/8) no NA
+      14 surv Dummy survival (disp/am)           t=200      1.00 (0/14)       0.15 (6/2) no NA
+      15 surv Dummy survival (disp/am)           t=400       1.00 (0/4)          0 (2/0) no NA
+      16 surv Dummy survival (disp/am) Median survival             <NA>            120.3 no NA
+      17 surv Dummy survival (disp/am)              NA                0                0 no NA
 
 # total
 
@@ -603,34 +605,35 @@
       9   cyl      Number of cylinders               6       4 (14.81%)     0
       10  cyl      Number of cylinders               8      13 (48.15%)     0
       11  cyl      Number of cylinders              NA                5     0
-      12 surv Dummy survival (disp/am)          t=71.1      0.97 (1/32)  <NA>
-      13 surv Dummy survival (disp/am)          t=75.7      0.94 (1/31)  <NA>
-      14 surv Dummy survival (disp/am)          t=78.7      0.91 (1/30)  <NA>
-      15 surv Dummy survival (disp/am)            t=79      0.88 (1/29)  <NA>
-      16 surv Dummy survival (disp/am)          t=95.1      0.84 (1/28)  <NA>
-      17 surv Dummy survival (disp/am)           t=108      0.81 (1/27)  <NA>
-      18 surv Dummy survival (disp/am)         t=120.1      0.81 (0/26)  <NA>
-      19 surv Dummy survival (disp/am)         t=120.3      0.78 (1/25)  <NA>
-      20 surv Dummy survival (disp/am)           t=121      0.75 (1/24)  <NA>
-      21 surv Dummy survival (disp/am)         t=140.8      0.75 (0/23)  <NA>
-      22 surv Dummy survival (disp/am)           t=145      0.71 (1/22)  <NA>
-      23 surv Dummy survival (disp/am)         t=146.7      0.71 (0/21)  <NA>
-      24 surv Dummy survival (disp/am)           t=160      0.64 (2/20)  <NA>
-      25 surv Dummy survival (disp/am)         t=167.6      0.64 (0/18)  <NA>
-      26 surv Dummy survival (disp/am)           t=225      0.64 (0/16)  <NA>
-      27 surv Dummy survival (disp/am)           t=258      0.64 (0/15)  <NA>
-      28 surv Dummy survival (disp/am)         t=275.8      0.64 (0/14)  <NA>
-      29 surv Dummy survival (disp/am)           t=301      0.58 (1/11)  <NA>
-      30 surv Dummy survival (disp/am)           t=304      0.58 (0/10)  <NA>
-      31 surv Dummy survival (disp/am)           t=318       0.58 (0/9)  <NA>
-      32 surv Dummy survival (disp/am)           t=350       0.58 (0/8)  <NA>
-      33 surv Dummy survival (disp/am)           t=351       0.50 (1/7)  <NA>
-      34 surv Dummy survival (disp/am)           t=360       0.50 (0/6)  <NA>
-      35 surv Dummy survival (disp/am)           t=400       0.50 (0/4)  <NA>
-      36 surv Dummy survival (disp/am)           t=440       0.50 (0/3)  <NA>
-      37 surv Dummy survival (disp/am)           t=460       0.50 (0/2)  <NA>
-      38 surv Dummy survival (disp/am)           t=472       0.50 (0/1)  <NA>
-      39 surv Dummy survival (disp/am) Median survival             <NA>  <NA>
+      12 surv Dummy survival (disp/am)          t=71.1      0.97 (1/32) no NA
+      13 surv Dummy survival (disp/am)          t=75.7      0.94 (1/31) no NA
+      14 surv Dummy survival (disp/am)          t=78.7      0.91 (1/30) no NA
+      15 surv Dummy survival (disp/am)            t=79      0.88 (1/29) no NA
+      16 surv Dummy survival (disp/am)          t=95.1      0.84 (1/28) no NA
+      17 surv Dummy survival (disp/am)           t=108      0.81 (1/27) no NA
+      18 surv Dummy survival (disp/am)         t=120.1      0.81 (0/26) no NA
+      19 surv Dummy survival (disp/am)         t=120.3      0.78 (1/25) no NA
+      20 surv Dummy survival (disp/am)           t=121      0.75 (1/24) no NA
+      21 surv Dummy survival (disp/am)         t=140.8      0.75 (0/23) no NA
+      22 surv Dummy survival (disp/am)           t=145      0.71 (1/22) no NA
+      23 surv Dummy survival (disp/am)         t=146.7      0.71 (0/21) no NA
+      24 surv Dummy survival (disp/am)           t=160      0.64 (2/20) no NA
+      25 surv Dummy survival (disp/am)         t=167.6      0.64 (0/18) no NA
+      26 surv Dummy survival (disp/am)           t=225      0.64 (0/16) no NA
+      27 surv Dummy survival (disp/am)           t=258      0.64 (0/15) no NA
+      28 surv Dummy survival (disp/am)         t=275.8      0.64 (0/14) no NA
+      29 surv Dummy survival (disp/am)           t=301      0.58 (1/11) no NA
+      30 surv Dummy survival (disp/am)           t=304      0.58 (0/10) no NA
+      31 surv Dummy survival (disp/am)           t=318       0.58 (0/9) no NA
+      32 surv Dummy survival (disp/am)           t=350       0.58 (0/8) no NA
+      33 surv Dummy survival (disp/am)           t=351       0.50 (1/7) no NA
+      34 surv Dummy survival (disp/am)           t=360       0.50 (0/6) no NA
+      35 surv Dummy survival (disp/am)           t=400       0.50 (0/4) no NA
+      36 surv Dummy survival (disp/am)           t=440       0.50 (0/3) no NA
+      37 surv Dummy survival (disp/am)           t=460       0.50 (0/2) no NA
+      38 surv Dummy survival (disp/am)           t=472       0.50 (0/1) no NA
+      39 surv Dummy survival (disp/am) Median survival             <NA> no NA
+      40 surv Dummy survival (disp/am)              NA                0 no NA
 
 ---
 
@@ -792,7 +795,7 @@
       15      dummy                              dummy                        Total                                                   15 (46.88%)             0 (0%)                                                    4 (12.50%)                                                    8 (25.00%)           0 (0%)                                                    5 (15.63%)                                                     32 (100%)
       16       surv           Dummy survival (disp/am)                        t=100                                                   1.00 (0/15)               <NA>                                                    1.00 (0/4)                                                    0.50 (4/4)             <NA>                                                    0.80 (1/4)                                                   0.84 (5/27)
       17       surv           Dummy survival (disp/am)                        t=200                                                   1.00 (0/14)               <NA>                                                      NA (0/0)                                                       0 (4/0)             <NA>                                                    0.40 (2/2)                                                   0.64 (6/16)
-      18       surv           Dummy survival (disp/am) Median follow up [min ; max]                                             318 [120.1 ; 472]               <NA>                                        157.15 [140.8 ; 167.6]                                                NA [Inf ; 160]             <NA>                                                NA [Inf ; 351]                                             304 [120.1 ; 472]
+      18       surv           Dummy survival (disp/am) Median follow up [min ; max]                                             318 [120.1 ; 472]               <NA>                                        157.15 [140.8 ; 167.6]                                               NA [71.1 ; 160]             <NA>                                               NA [95.1 ; 351]                                              304 [71.1 ; 472]
       19       surv           Dummy survival (disp/am)              Median survival                                                          <NA>               <NA>                                                          <NA>                                                          93.5             <NA>                                                           145                                                          <NA>
       20    hp_date                 Some nonsense date                    Min / Max                                       2010-04-08 - 2010-09-03            NA - NA                                       2010-03-04 - 2010-05-04                                       2010-02-22 - 2010-04-21          NA - NA                                       2010-04-02 - 2010-12-02                                       2010-02-22 - 2010-12-02
       21    hp_date                 Some nonsense date                    Med [IQR]                            2010-06-30 [2010-05-31;2010-08-04]         NA [NA;NA]                            2010-04-20 [2010-03-04;2010-05-04]                            2010-03-21 [2010-03-07;2010-04-20]       NA [NA;NA]                            2010-06-25 [2010-04-24;2010-09-22]                            2010-05-04 [2010-04-06;2010-06-30]

@@ -49,7 +49,7 @@ crosstable(
 
 \item{num_digits}{Number of digits for numeric summaries.}
 
-\item{showNA}{Whether to show NA in categorical variables (one of \code{c("ifany", "always", "no")}, like in \code{table()}).}
+\item{showNA}{Whether to show NA in categorical and survival variables (one of \code{c("ifany", "always", "no")}, like in \code{table()}).}
 
 \item{label}{Whether to show labels. See \code{\link[=import_labels]{import_labels()}} or \code{\link[=set_label]{set_label()}}for how to add labels to the dataset columns.}
 
@@ -71,7 +71,7 @@ with \code{crosstable_options(date_format = ...)}}
 
 \item{times}{When using formula with \code{\link[survival:Surv]{survival::Surv()}} objects, which times to summarize.}
 
-\item{followup}{When using formula with \code{\link[survival:Surv]{survival::Surv()}} objects, whether to display follow-up time.}
+\item{followup}{When using formula with \code{\link[survival:Surv]{survival::Surv()}} objects, whether to display reverse Kaplan-Meier median follow-up and the range of observed survival times.}
 
 \item{test}{Whether to perform tests.}
 
