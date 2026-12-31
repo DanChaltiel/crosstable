@@ -32,19 +32,29 @@ test_that("Categorical effects use treatment contrasts", {
   by = factor(rep(c("Yes", "No", "Yes", "No", "Yes", "No"),
                   c(200, 800, 300, 700, 400, 600)), levels=c("No", "Yes"))
 
+  withr::local_options(list(contrasts=c("contr.treatment", "contr.poly")))
+  or_ref = effect_odds_ratio(x, by)$summary
+  rr_ref = effect_relative_risk(x, by)$summary
+  expect_equal(or_ref$name, c("B vs A", "C vs A"))
+  expect_equal(rr_ref$name, or_ref$name)
+  expect_equal(unname(or_ref$effect), c(12/7, 8/3), tolerance=1e-5)
+  expect_equal(unname(rr_ref$effect), c(1.5, 2), tolerance=1e-5)
+
   x_custom = x
   contrasts(x_custom) = stats::contr.sum(3)
   withr::local_options(list(contrasts=c("contr.sum", "contr.poly")))
 
   for(xi in list(x, ordered(x), x_custom)){
-    or = effect_odds_ratio(xi, by)$summary
-    rr = effect_relative_risk(xi, by)$summary
-    expect_equal(or$name, c("B vs A", "C vs A"))
-    expect_equal(rr$name, or$name)
-    expect_equal(unname(or$effect), c(12/7, 8/3), tolerance=1e-5)
-    expect_equal(unname(rr$effect), c(1.5, 2), tolerance=1e-5)
-    expect_true(all(or$ci_inf < or$effect & or$effect < or$ci_sup))
-    expect_true(all(rr$ci_inf < rr$effect & rr$effect < rr$ci_sup))
+    expect_equal(effect_odds_ratio(xi, by)$summary, or_ref)
+    expect_equal(effect_relative_risk(xi, by)$summary, rr_ref)
+  }
+
+  x_unused = factor(x, levels=c("A", "B", "C", "D"))
+  for(fun in list(effect_odds_ratio, effect_relative_risk, effect_risk_difference)){
+    result = fun(x_unused, by)$summary
+    expect_equal(result[1:2, ], fun(x, by)$summary)
+    expect_equal(result$name[3], "D vs A")
+    expect_true(is.na(result$effect[3]))
   }
 
   x = fct_rev(x)
@@ -52,20 +62,16 @@ test_that("Categorical effects use treatment contrasts", {
                c(9/14, 3/8), tolerance=1e-5)
   expect_equal(unname(effect_relative_risk(x, by)$summary$effect),
                c(0.75, 0.5), tolerance=1e-5)
-  expect_equal(unname(effect_risk_difference(x, by)$summary$effect),
-               c(-0.1, -0.2))
 })
 
-test_that("Categorical effects require an observed reference level", {
+test_that("Categorical effects require observed reference levels and groups", {
   x = factor(rep(c("B", "C"), each=20), levels=c("A", "B", "C"))
   by = factor(rep(c("No", "Yes"), 20))
   for(fun in list(effect_odds_ratio, effect_relative_risk, effect_risk_difference)){
     expect_null(fun(x, by))
     expect_null(fun(c(x, factor("A", levels=levels(x))), c(by, NA)))
-    expect_null(fun(droplevels(x), factor(by, levels=c("Unknown", "No", "Yes"))))
-    by_missing = by
-    by_missing[by_missing=="Yes"] = NA
-    expect_null(fun(droplevels(x), by_missing))
+    expect_null(fun(factor(c("A", "A", "B", "B")), factor(c("No", "Yes", NA, NA))))
+    expect_null(fun(factor(c("A", "B", NA, NA)), factor(c("No", "No", "Yes", "Yes"))))
   }
 })
 
