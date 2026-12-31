@@ -5,6 +5,8 @@ Crosstables for descriptive analyses. See documentation at <https://danchaltiel.
 
 #### Bug fixes and improvements
 
+-   Use treatment contrasts for categorical odds ratios and relative risks, and avoid effects with an unobserved reference level. (#164)
+
 -   Sort and deduplicate requested survival times and report unavailable positive Kaplan-Meier estimates beyond the observed follow-up as NA. (#159)
 
 -   Fix Excel previews in `peek()` and unnamed workbook inputs in `as_workbook()`. (#157)
