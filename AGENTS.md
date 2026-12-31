@@ -16,6 +16,10 @@
   self-explanatory operations.
 - Review commented-out code and remove it only if obsolete.
 - Prefer Markdown in Roxygen documentation.
+- For functions from packages in `Imports`, prefer Roxygen `@importFrom`
+  and unqualified calls. Use qualified calls for optional dependencies
+  in `Suggests`.
+- Prefix specialized internal helpers with a dot (`.`).
 - In `NEWS.md`, reference the issue when available, otherwise the pull
   request. Avoid redundant references.
 

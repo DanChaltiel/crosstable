@@ -115,6 +115,9 @@ Used in cooperation with the `officer` package
   : Adds a standard footnote explaining the abbreviations used in a
   crosstable
 
+- [`body_add_figure2()`](https://danchaltiel.github.io/crosstable/reference/body_add_figure2.md)
+  : Add a figure to an officer document
+
 - [`body_add_flextable2()`](https://danchaltiel.github.io/crosstable/reference/body_add_flextable2.md)
   :
 

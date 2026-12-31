@@ -54,6 +54,8 @@ crosstable_options(
   add_max_cols = 25,
   gg_width,
   gg_height,
+  fig_width,
+  fig_height,
   format_legend_name,
   table_legend_par_before,
   table_legend_prefix,
@@ -300,6 +302,7 @@ crosstable_options(
 - units:
 
   default units in
+  [`body_add_figure2()`](https://danchaltiel.github.io/crosstable/reference/body_add_figure2.md),
   [`body_add_gg2()`](https://danchaltiel.github.io/crosstable/reference/body_add_gg2.md)
   and
   [`body_add_img2()`](https://danchaltiel.github.io/crosstable/reference/body_add_img2.md)
@@ -324,6 +327,12 @@ crosstable_options(
 
   cf.
   [`body_add_gg2()`](https://danchaltiel.github.io/crosstable/reference/body_add_gg2.md)
+
+- fig_width, fig_height:
+
+  Default dimensions in
+  [`body_add_figure2()`](https://danchaltiel.github.io/crosstable/reference/body_add_figure2.md).
+  Fall back to `gg_width` and `gg_height` if unset.
 
 - format_legend_name:
 

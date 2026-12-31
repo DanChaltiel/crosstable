@@ -12,7 +12,7 @@
 
     <a class="navbar-brand me-2" href="index.html">crosstable</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0.9031</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0.9032</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -55,6 +55,8 @@
 <li>Comment non-obvious decisions and major logical steps rather than self-explanatory operations.</li>
 <li>Review commented-out code and remove it only if obsolete.</li>
 <li>Prefer Markdown in Roxygen documentation.</li>
+<li>For functions from packages in <code>Imports</code>, prefer Roxygen <code>@importFrom</code> and unqualified calls. Use qualified calls for optional dependencies in <code>Suggests</code>.</li>
+<li>Prefix specialized internal helpers with a dot (<code>.</code>).</li>
 <li>In <code>NEWS.md</code>, reference the issue when available, otherwise the pull request. Avoid redundant references.</li>
 </ul></div>
 <div class="section level2">
