@@ -818,10 +818,10 @@ body_add_figure2 = function(doc, x,
                             bookmark=NULL,
                             legend=attr(x, "legend"),
                             legend_args=list()){
-  if(missing(width)) width = getOption("crosstable_fig_width", getOption("crosstable_gg_width", 6))
-  if(missing(height)) height = getOption("crosstable_fig_height", getOption("crosstable_gg_height", 5))
-  if(missing(units)) units = getOption("crosstable_units", "in")
-  if(missing(style)) style = getOption("crosstable_style_image", doc$default_styles$paragraph)
+  if(missing(width)) width = getOption("crosstable_fig_width", getOption("crosstable_gg_width", width))
+  if(missing(height)) height = getOption("crosstable_fig_height", getOption("crosstable_gg_height", height))
+  if(missing(units)) units = getOption("crosstable_units", units)
+  if(missing(style)) style = getOption("crosstable_style_image", style)
 
   envir = parent.frame()
   units = match.arg(units, c("in", "cm", "mm"))
