@@ -148,10 +148,13 @@ summarize_survival_by = function(surv, by, times, followup, total, digits, showN
     counts = glue("{surv} ({event}/{risk})",
                   surv=format_fixed(x$surv, digits),
                   event=x$n.event, risk=x$n.risk)
-    rtn = tibble(variable=as.character(glue("t={x$time}")),
-                 by=str_remove(x$strata, "^by2="),
-                 value=as.character(counts))
+    survival_rows = tibble(
+      variable=as.character(glue("t={x$time}")),
+      by=str_remove(x$strata, "^by2="),
+      value=as.character(counts)
+    )
 
+    followup_row = NULL
     if(followup){
       surv_fu = .reverse_surv(surv)
       fit_fu = survival::survfit(surv_fu~by2)
@@ -159,12 +162,20 @@ summarize_survival_by = function(surv, by, times, followup, total, digits, showN
       names(mediansuiv) = str_remove(names(mediansuiv), "^by2=")
       suiv = split(which(valid), by2[valid], drop=TRUE) %>%
         purrr::imap_chr(~.format_followup(surv[.x], mediansuiv[[.y]], digits))
-      rtn = bind_rows(rtn, tibble(variable="Median follow up [min ; max]",
-                                  by=names(suiv), value=unname(suiv)))
+      followup_row = tibble(
+        variable="Median follow up [min ; max]",
+        by=names(suiv),
+        value=unname(suiv)
+      )
     }
-    rtn = bind_rows(rtn, tibble(variable="Median survival",
-                                by=str_remove(rownames(x$table), "^by2="),
-                                value=as.character(x$table[, "median"]))) %>%
+
+    median_row = tibble(
+      variable="Median survival",
+      by=str_remove(rownames(x$table), "^by2="),
+      value=as.character(x$table[, "median"])
+    )
+
+    rtn = bind_rows(survival_rows, followup_row, median_row) %>%
       pivot_wider(names_from=by, values_from=value)
   }
 
