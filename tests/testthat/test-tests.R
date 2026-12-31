@@ -190,3 +190,17 @@ test_that("Auto-testing is bad and you should feel bad.", {
 })
 
 # snapshot_review('1-tests')
+
+
+test_that("Automatic numeric tests handle missing and constant groups", {
+  x = c(1, 2, 3, 5, 6, 8)
+  g = factor(rep(c("A", "B"), each=3), levels=c("A", "B", "C"))
+  expect_equal(test_summarize_auto(x, g), test_summarize_auto(x, fct_drop(g)))
+  expect_null(test_summarize_auto(c(x, NA_real_), factor(c(as.character(g), "C")))$p.value)
+  expect_null(test_summarize_auto(rep(1, 6), g)$p.value)
+  expect_equal(unname(test_normality(c(1, 1, 1, NA, 2, 3, 4, 5), rep(c("A", "B"), each=4))[1]), 0)
+
+  x = c(1:5, rep(NA_real_, 50), 1:55)
+  g = rep(c("A", "B"), each=55)
+  expect_equal(unname(test_normality(x, g)[1]), shapiro.test(1:5)$p.value)
+})

@@ -5,6 +5,8 @@ Crosstables for descriptive analyses. See documentation at <https://danchaltiel.
 
 #### Bug fixes and improvements
 
+-   Handle degenerate samples in automatic numeric tests and effects, and report unavailable confidence intervals for bootstrap samples with fewer than two observations per group. (#168)
+
 -   Skip unsupported survival types with a warning, correct reverse-KM follow-up ranges and report missing survival observations. (#162)
 
 -   Sort and deduplicate requested survival times and report unavailable positive Kaplan-Meier estimates beyond the observed follow-up as NA. (#159)
