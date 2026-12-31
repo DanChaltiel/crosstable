@@ -287,14 +287,14 @@ crosstable(aml, surv, by=x, times=c(0,50,150), followup=TRUE) %>%
   as_flextable(keep_id=TRUE)
 ```
 
-| .id  | label | variable                       | x                |                |
-|------|-------|--------------------------------|------------------|----------------|
-|      |       |                                | Maintained       | Nonmaintained  |
-| surv | surv  | t=0                            | 1.00 (0/11)      | 1.00 (0/12)    |
-|      |       | t=50                           | 0.18 (7/1)       | 0 (11/0)       |
-|      |       | t=150                          | 0.18 (0/1)       | 0 (0/0)        |
-|      |       | Median follow up \[min ; max\] | 103 \[13 ; 161\] | NA \[16 ; 45\] |
-|      |       | Median survival                | 31               | 23             |
+| .id  | label | variable                       | x               |               |
+|------|-------|--------------------------------|-----------------|---------------|
+|      |       |                                | Maintained      | Nonmaintained |
+| surv | surv  | t=0                            | 1.00 (0/11)     | 1.00 (0/12)   |
+|      |       | t=50                           | 0.18 (7/1)      | 0 (11/0)      |
+|      |       | t=150                          | 0.18 (0/1)      | 0 (0/0)       |
+|      |       | Median follow up \[min ; max\] | 103 \[9 ; 161\] | NA \[5 ; 45\] |
+|      |       | Median survival                | 31              | 23            |
 
 Note that, using the formula interface, you could declare the `Surv`
 object directly inside the `crosstable` function:

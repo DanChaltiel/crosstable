@@ -12,7 +12,7 @@
 
     <a class="navbar-brand me-2" href="index.html">crosstable</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0.9030</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0.9031</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -59,10 +59,12 @@
 </ul></div>
 <div class="section level2">
 <h2 id="design-and-scope">Design and scope<a class="anchor" aria-label="anchor" href="#design-and-scope"></a></h2>
-<ul><li>Favor simple, readable solutions over premature abstractions, optimizations, or excessive defensive programming.</li>
-<li>Avoid speculative support for marginal use cases, particularly when it introduces dependencies or complexity.</li>
-<li>Keep changes focused. Discuss unrelated improvements rather than including them in the current PR.</li>
+<ul><li>Before modifying existing code, understand its purpose, control flow, assumptions, and the behavior of the functions it calls. Identify what is actually incorrect and determine the smallest set of changes needed to fix it.</li>
+<li>Preserve working algorithms, helpers, and coding patterns. Reuse existing functionality rather than reimplementing it.</li>
+<li>Favor simple, readable solutions over premature abstractions, optimizations, or excessive defensive programming.</li>
+<li>Avoid speculative support for marginal use cases. Discuss non-essential refactoring and unrelated improvements before implementing them.</li>
 <li>Preserve existing behavior, API, and statistical conventions unless changing them is explicitly within scope.</li>
+<li>Before committing, critically review every added or modified operation. Check whether it is necessary, already performed elsewhere, or could be expressed more simply using existing code. Remove unjustified changes and minimize maintainer review time.</li>
 </ul></div>
 <div class="section level2">
 <h2 id="nse-and-data-masking">NSE and data masking<a class="anchor" aria-label="anchor" href="#nse-and-data-masking"></a></h2>

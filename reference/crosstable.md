@@ -89,7 +89,7 @@ crosstable(
 
 - showNA:
 
-  Whether to show NA in categorical variables (one of
+  Whether to show NA in categorical and survival variables (one of
   `c("ifany", "always", "no")`, like in
   [`table()`](https://rdrr.io/r/base/table.html)).
 
@@ -152,7 +152,8 @@ crosstable(
 
   When using formula with
   [`survival::Surv()`](https://rdrr.io/pkg/survival/man/Surv.html)
-  objects, whether to display follow-up time.
+  objects, whether to display reverse Kaplan-Meier median follow-up and
+  the range of observed survival times.
 
 - test:
 
@@ -371,7 +372,7 @@ crosstable(aml, Surv(time, status) ~ x, times=c(0,15,30,150), followup=TRUE)
 #> 2 Surv(time, status) Surv(time, status) t=15            0.82 (2/8) 0.58 (5/7)   
 #> 3 Surv(time, status) Surv(time, status) t=30            0.61 (2/5) 0.29 (3/4)   
 #> 4 Surv(time, status) Surv(time, status) t=150           0.18 (3/1) 0 (3/0)      
-#> 5 Surv(time, status) Surv(time, status) Median follow … 103 [13 ;… NA [16 ; 45] 
+#> 5 Surv(time, status) Surv(time, status) Median follow … 103 [9 ; … NA [5 ; 45]  
 #> 6 Surv(time, status) Surv(time, status) Median survival 31         23           
 
 #Patterns
