@@ -78,3 +78,29 @@ test_that("Survival missing counts and empty strata are handled consistently", {
   expect_false("NA" %in% crosstable(df, s, times=0, showNA="no")$variable)
   expect_equal(crosstable(df[1:3, ], s, times=0, showNA="always")$value[3], "0")
 })
+
+test_that("Stratified survival retains common timefix and named strata", {
+  surv = survival::Surv(c(100+1e-8, 200, 100, 200, NA), c(1, 0, 1, 0, 0))
+  by = factor(c("B", "B", "A", "A", "C"), levels=c("B", "C", "A", "D"))
+  x = summarize_survival_by(surv, by, times=100, followup=TRUE, total=1,
+                             digits=2, showNA="always", test=FALSE, test_args=NULL,
+                             effect=FALSE, effect_args=NULL)
+  expect_equal(x$A[x$variable=="t=100"], "0.50 (1/2)")
+  expect_equal(x$B[x$variable=="t=100"], "0.50 (1/2)")
+  expect_true(is.na(x$C[x$variable=="t=100"]))
+  expect_equal(x$C[x$variable=="NA"], "1")
+  expect_equal(x$Total[x$variable=="NA"], "1")
+  expect_equal(x$A[x$variable=="Median follow up [min ; max]"], "200 [100 ; 200]")
+})
+
+test_that("Stratified survival handles no complete cases", {
+  surv = survival::Surv(c(10, NA), c(1, 0))
+  by = c(NA, "A")
+  x = summarize_survival_by(surv, by, times=0, followup=TRUE, total=1,
+                             digits=2, showNA="no", test=FALSE, test_args=NULL,
+                             effect=FALSE, effect_args=NULL)
+  expect_equal(x$variable, c("t=0", "Median follow up [min ; max]", "Median survival"))
+  expect_true(all(is.na(x$A)))
+  expect_equal(x$A, x$Total)
+})
+
