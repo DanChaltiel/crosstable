@@ -21,7 +21,7 @@ body_add_figure2(
 \arguments{
 \item{doc}{An \code{rdocx} object from \strong{officer}.}
 
-\item{x}{A ggplot object or an image filename.}
+\item{x}{A ggplot object or an image filename (PNG, JPEG, GIF, BMP, TIFF, SVG, EMF or WMF).}
 
 \item{width, height}{Width and height of the figure. Can be abbreviated to w and h.
 Defaults can be set via \code{fig_width} and \code{fig_height} in \code{\link[=crosstable_options]{crosstable_options()}}.}

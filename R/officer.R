@@ -782,7 +782,7 @@ body_add_flextable2 = function(doc, x, bookmark=NULL, append_line=TRUE, ...,
 #' The legend is added below the figure, via [body_add_figure_legend()].
 #'
 #' @param doc An `rdocx` object from **officer**.
-#' @param x A ggplot object or an image filename.
+#' @param x A ggplot object or an image filename (PNG, JPEG, GIF, BMP, TIFF, SVG, EMF or WMF).
 #' @param width,height Width and height of the figure. Can be abbreviated to w and h.
 #'   Defaults can be set via `fig_width` and `fig_height` in [crosstable_options()].
 #' @param units Units for width and height. Defaults to the `units` option in [crosstable_options()].
@@ -830,19 +830,17 @@ body_add_figure2 = function(doc, x,
     src = tempfile(fileext=".png")
     on.exit(unlink(src))
     ggplot2::ggsave(src, x, width=width, height=height, units=units, dpi=res, ...)
-    img_args = list()
+    doc = body_add_img2(doc, src, width, height, units, style)
   } else if(is_string(x)){
-    src = x
-    if(!file.exists(src)){
-      cli_abort("File {.file {src}} does not exist")
+    ext = tolower(tools::file_ext(x))
+    if(!ext %in% c("png", "jpg", "jpeg", "gif", "bmp",
+                   "tif", "tiff", "svg", "emf", "wmf")){
+      cli_abort("Unsupported image file extension: {.val {ext}}.")
     }
-    img_args = list(...)
+    doc = body_add_img2(doc, x, width, height, units, style, ...)
   } else {
     cli_abort("{.arg x} must be a ggplot object or an image filename.")
   }
-
-  doc = do.call(body_add_img2, c(list(doc=doc, src=src, width=width, height=height,
-                                     units=units, style=style), img_args))
   .add_content_legend(doc, legend, bookmark, legend_args, body_add_figure_legend, envir)
 }
 

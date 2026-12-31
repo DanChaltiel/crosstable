@@ -69,3 +69,11 @@ test_that("ggplots support inherited legends and explicit dimensions", {
   expect_match(xml2::xml_text(pars[[2]]), "Plot legend", fixed=TRUE)
   expect_length(xml2::xml_find_all(pars[[1]], ".//w:drawing", ns), 1)
 })
+
+test_that("figure helper rejects non-image file extensions", {
+  src = tempfile(fileext=".docx")
+  withr::defer(unlink(src))
+  doc = officer::read_docx()
+  print(doc, target=src)
+  expect_error(body_add_figure2(doc, src), "Unsupported image file extension")
+})
