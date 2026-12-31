@@ -14,12 +14,7 @@ body_add_gg2(
   add_legend = TRUE,
   bookmark = NULL,
   res = 300,
-  ...,
-  legend = attr(value, "legend"),
-  legend_position = c("before", "after"),
-  legend_args = list(),
-  landscape = FALSE,
-  narrow = FALSE
+  ...
 )
 }
 \arguments{
@@ -33,31 +28,19 @@ body_add_gg2(
 
 \item{style}{paragraph style}
 
-\item{add_legend}{Whether to add the legend.}
+\item{add_legend}{add a legend if the ggplot has a legend attribute (see example)}
 
 \item{bookmark}{the bookmark of the legend, if applicable}
 
 \item{res}{resolution of the png image in ppi (passed to the argument \code{dpi} of \code{\link[ggplot2:ggsave]{ggplot2::ggsave()}})}
 
 \item{...}{other arguments to be passed to \code{\link[ggplot2:ggsave]{ggplot2::ggsave()}}}
-
-\item{legend}{Legend text, or \code{NULL} to omit the legend. For plots and tables, defaults to the object's \code{"legend"} attribute.}
-
-\item{legend_position}{Position of the legend relative to the content.}
-
-\item{legend_args}{Additional named arguments passed to the corresponding legend helper.}
-\item{landscape}{If \code{TRUE}, use landscape orientation for the content and its legend. Otherwise retain the current orientation.}
-
-\item{narrow}{If \code{TRUE}, use 1 cm page margins. A positive numeric vector of length two sets horizontal and vertical margins in cm. \code{FALSE} retains the current margins.}
 }
 \value{
 The docx object \code{doc}
 }
 \description{
 Alternative to \code{\link[officer:body_add_gg]{officer::body_add_gg()}} which uses \code{ggplot} syntax
-}
-\details{
-Page layout changes are supported when appending at the end of the document. They apply to the content and its legend only.
 }
 \examples{
 library(officer)

@@ -644,14 +644,7 @@ body_add_legend = function(doc, legend, legend_name, bookmark,
 #'
 #' @return The docx object `doc`
 #'
-#' @param legend Legend text, or `NULL` to omit the legend. For plots and tables, defaults to the object's `"legend"` attribute.
-#' @param legend_position Position of the legend relative to the content.
-#' @param legend_args Additional named arguments passed to the corresponding legend helper.
-#' @param landscape If `TRUE`, use landscape orientation for the content and its legend. Otherwise retain the current orientation.
-#' @param narrow If `TRUE`, use 1 cm page margins. A positive numeric vector of length two sets horizontal and vertical margins in cm. `FALSE` retains the current margins.
-#' @details Page layout changes are supported when appending at the end of the document. They apply to the content and its legend only.
-#' @param bookmark Optional Word bookmark name for the legend.
-#' @seealso [body_add_gg2()], [body_add_figure()]
+#' @seealso [body_add_gg2()]
 #'
 #' @author Dan Chaltiel
 #' @export
@@ -670,26 +663,13 @@ body_add_legend = function(doc, legend, legend_name, bookmark,
 body_add_img2 = function(doc, src, width, height,
                          units = getOption("crosstable_units", "in"),
                          style = getOption("crosstable_style_image", doc$default_styles$paragraph),
-                         ..., legend=NULL, bookmark=NULL,
-                         legend_position=c("after", "before"), legend_args=list(),
-                         landscape=FALSE, narrow=FALSE){
-  envir = parent.frame()
-  legend_position = match.arg(legend_position)
+                         ...){
   units = match.arg(units, c("in", "cm", "mm"))
   to_units = function(x) x/c(`in` = 1, cm = 2.54, mm = 2.54 * 10)[units]
   if(!file.exists(src)){
     cli_abort("File {.file {src}} does not exist", call=parent.frame())
   }
-  section = content_section(doc, landscape, narrow, list(...))
-  doc = start_content_section(doc, section)
-  if(legend_position=="before"){
-    doc = add_content_legend(doc, legend, bookmark, legend_args, body_add_figure_legend, envir)
-  }
-  doc = body_add_img(x=doc, src=src, width=to_units(width), height=to_units(height), style=style, ...)
-  if(legend_position=="after"){
-    doc = add_content_legend(doc, legend, bookmark, legend_args, body_add_figure_legend, envir)
-  }
-  end_content_section(doc, section)
+  body_add_img(x=doc, src=src, width=to_units(width), height=to_units(height), style=style, ...)
 }
 
 
@@ -702,13 +682,7 @@ body_add_img2 = function(doc, src, width, height,
 #' @param style paragraph style
 #' @param res resolution of the png image in ppi (passed to the argument `dpi` of [ggplot2::ggsave()])
 #' @param units units for width and height
-#' @param legend Legend text, or `NULL` to omit the legend. For plots and tables, defaults to the object's `"legend"` attribute.
-#' @param legend_position Position of the legend relative to the content.
-#' @param legend_args Additional named arguments passed to the corresponding legend helper.
-#' @param landscape If `TRUE`, use landscape orientation for the content and its legend. Otherwise retain the current orientation.
-#' @param narrow If `TRUE`, use 1 cm page margins. A positive numeric vector of length two sets horizontal and vertical margins in cm. `FALSE` retains the current margins.
-#' @details Page layout changes are supported when appending at the end of the document. They apply to the content and its legend only.
-#' @param add_legend Whether to add the legend.
+#' @param add_legend add a legend if the ggplot has a legend attribute (see example)
 #' @param bookmark the bookmark of the legend, if applicable
 #' @param ... other arguments to be passed to [ggplot2::ggsave()]
 #'
@@ -739,11 +713,7 @@ body_add_gg2 = function(doc, value,
                         units = getOption("crosstable_units", "in"),
                         style = getOption("crosstable_style_image", doc$default_styles$paragraph),
                         add_legend=TRUE, bookmark=NULL,
-                        res = 300, ..., legend=attr(value, "legend"),
-                        legend_position=c("before", "after"), legend_args=list(),
-                         landscape=FALSE, narrow=FALSE){
-  envir = parent.frame()
-  legend_position = match.arg(legend_position)
+                        res = 300, ... ){
   check_installed("ggplot2", reason="for function `body_add_gg2()` to work.")
   if(is.null(value)){
     cli_abort("{caller_arg(value)} is NULL")
@@ -751,32 +721,29 @@ body_add_gg2 = function(doc, value,
   assert_class(value, "ggplot")
   units = match.arg(units, c("in", "cm", "mm"))
   file = tempfile(fileext=".png")
-  on.exit(unlink(file))
   ggplot2::ggsave(file, value, width=width, height=height, units=units, dpi=res, ...)
-  if(!isTRUE(add_legend)) legend = NULL
-  body_add_img2(doc, src=file, style=style, width=width, height=height, units=units,
-                legend=legend, bookmark=bookmark, legend_position=legend_position,
-                legend_args=utils::modifyList(list(envir=envir), legend_args),
-                landscape=landscape, narrow=narrow)
+  on.exit(unlink(file))
+  legend = attr(value, "legend")
+  if(isTRUE(add_legend) && !is.null(legend)){
+    doc = body_add_figure_legend(doc, legend=legend, bookmark=bookmark)
+  }
+  body_add_img2(doc, src=file, style=style, width=width, height=height, units=units)
 }
 
 #' Alternative to [flextable::body_add_flextable()]
 #'
 #' Extends `body_add_flextable()` by adding:
-#' - a legend (if `x` has a `"legend"` attribute), via [body_add_table_legend()]
+#' - a legend, via [body_add_table_legend()]
 #' - an optional empty line after the table
 #'
 #' @param doc An `rdocx` object from **officer**.
 #' @param x A `flextable` object.
-#' @param legend Legend text, or `NULL` to omit the legend. For plots and tables, defaults to the object's `"legend"` attribute.
-#' @param legend_position Position of the legend relative to the content.
-#' @param legend_args Additional named arguments passed to the corresponding legend helper.
-#' @param landscape If `TRUE`, use landscape orientation for the content and its legend. Otherwise retain the current orientation.
-#' @param narrow If `TRUE`, use 1 cm page margins. A positive numeric vector of length two sets horizontal and vertical margins in cm. `FALSE` retains the current margins.
-#' @details Page layout changes are supported when appending at the end of the document. They apply to the content and its legend only.
 #' @param bookmark Optional. Word bookmark name for the legend.
 #' @param append_line Whether to add an empty line after the table.
 #' @param ... Passed to [flextable::body_add_flextable()].
+#' @param legend Legend text. Defaults to the object's `"legend"` attribute; use `NULL` to omit the legend. Supports glue and Markdown syntax.
+#' @param legend_position Position of the legend relative to the content.
+#' @param legend_args Additional named arguments passed to [body_add_table_legend()].
 #'
 #' @return The docx object `doc`
 #' @export
@@ -789,155 +756,107 @@ body_add_gg2 = function(doc, value,
 #'
 #' doc = read_docx() %>%
 #'  body_add_normal("Text before") %>%
-#'  body_add_flextable2(ft) %>%
+#'  body_add_flextable2(ft, bookmark="iris",
+#'                      legend_args=list(legend_prefix="Study population: ")) %>%
 #'  body_add_normal("Text after")
 #' write_and_open(doc)
 #' @importFrom cli cli_abort
 #' @importFrom flextable body_add_flextable
 body_add_flextable2 = function(doc, x, bookmark=NULL, append_line=TRUE, ...,
                                legend=attr(x, "legend"),
-                               legend_position=c("before", "after"), legend_args=list(),
-                         landscape=FALSE, narrow=FALSE){
+                               legend_position=c("before", "after"), legend_args=list()){
   envir = parent.frame()
   legend_position = match.arg(legend_position)
   if(is.null(x)){
     cli_abort("{caller_arg(x)} is NULL")
   }
-  section = content_section(doc, landscape, narrow, list(...))
-  doc = start_content_section(doc, section)
   if(legend_position=="before"){
-    doc = add_content_legend(doc, legend, bookmark, legend_args, body_add_table_legend, envir)
+    doc = .add_content_legend(doc, legend, bookmark, legend_args, body_add_table_legend, envir)
   }
   doc = body_add_flextable(doc, x, ...)
   if(legend_position=="after"){
-    doc = add_content_legend(doc, legend, bookmark, legend_args, body_add_table_legend, envir)
+    doc = .add_content_legend(doc, legend, bookmark, legend_args, body_add_table_legend, envir)
   }
   if(isTRUE(append_line)){
     doc = body_add_normal(doc)
   }
-  end_content_section(doc, section)
+  doc
 }
 
 #' Add a figure to an officer document
 #'
 #' @param doc An `rdocx` object from **officer**.
 #' @param x A ggplot object or an image filename.
-#' @param ... Arguments passed to [body_add_gg2()] or [body_add_img2()], including dimensions.
-#' @param legend Legend text, or `NULL` to omit the legend. For plots and tables, defaults to the object's `"legend"` attribute.
+#' @param width,height Width and height of the figure. Can be abbreviated to w and h.
+#' @param units Units for width and height.
+#' @param style Paragraph style.
+#' @param res Resolution of the PNG image in ppi for ggplots.
+#' @param ... Passed to [ggplot2::ggsave()] for ggplots or [officer::body_add_img()] for image files.
+#' @param bookmark Optional. Word bookmark name for the legend.
+#' @param legend Legend text. Defaults to the object's `"legend"` attribute; use `NULL` to omit the legend. Supports glue and Markdown syntax.
 #' @param legend_position Position of the legend relative to the content.
-#' @param legend_args Additional named arguments passed to the corresponding legend helper.
-#' @param landscape If `TRUE`, use landscape orientation for the content and its legend. Otherwise retain the current orientation.
-#' @param narrow If `TRUE`, use 1 cm page margins. A positive numeric vector of length two sets horizontal and vertical margins in cm. `FALSE` retains the current margins.
-#' @details Page layout changes are supported when appending at the end of the document. They apply to the content and its legend only.
-#' @param bookmark Optional Word bookmark name for the legend.
+#' @param legend_args Additional named arguments passed to [body_add_figure_legend()].
+#'
 #' @return The docx object `doc`.
-#' @seealso [body_add_gg2()], [body_add_img2()]
+#' @seealso [body_add_flextable2()]
 #' @export
-body_add_figure = function(doc, x, ..., legend=attr(x, "legend"), bookmark=NULL,
-                           legend_position=c("after", "before"), legend_args=list(),
-                         landscape=FALSE, narrow=FALSE){
+#' @importFrom cli cli_abort
+#' @importFrom rlang check_installed is_string
+#' @examples
+#' library(officer)
+#' library(ggplot2)
+#' p = ggplot(iris, aes(Sepal.Length, Petal.Length)) + geom_point()
+#' doc = read_docx() %>%
+#'   body_add_figure2(p, w=6, h=4, bookmark="iris",
+#'                    legend="Sepal and petal length",
+#'                    legend_args=list(legend_name="Supplementary figure",
+#'                                     par_after=TRUE))
+#' #write_and_open(doc)
+body_add_figure2 = function(doc, x,
+                            width=getOption("crosstable_fig_width", getOption("crosstable_gg_width", 6)),
+                            height=getOption("crosstable_fig_height", getOption("crosstable_gg_height", 5)),
+                            units=getOption("crosstable_units", "in"),
+                            style=getOption("crosstable_style_image", doc$default_styles$paragraph),
+                            res=300, ...,
+                            bookmark=NULL,
+                            legend=attr(x, "legend"),
+                            legend_position=c("after", "before"), legend_args=list()){
+  envir = parent.frame()
   legend_position = match.arg(legend_position)
-  legend_args = utils::modifyList(list(envir=parent.frame()), legend_args)
+  units = match.arg(units, c("in", "cm", "mm"))
   if(inherits(x, "ggplot")){
-    body_add_gg2(doc, x, ..., legend=legend, bookmark=bookmark,
-                 legend_position=legend_position, legend_args=legend_args,
-                 landscape=landscape, narrow=narrow)
-  } else if(rlang::is_string(x)){
-    body_add_img2(doc, x, ..., legend=legend, bookmark=bookmark,
-                  legend_position=legend_position, legend_args=legend_args,
-                  landscape=landscape, narrow=narrow)
+    check_installed("ggplot2", reason="for function `body_add_figure2()` to work.")
+    src = tempfile(fileext=".png")
+    on.exit(unlink(src))
+    ggplot2::ggsave(src, x, width=width, height=height, units=units, dpi=res, ...)
+    img_args = list()
+  } else if(is_string(x)){
+    src = x
+    if(!file.exists(src)){
+      cli_abort("File {.file {src}} does not exist")
+    }
+    img_args = list(...)
   } else {
     cli_abort("{.arg x} must be a ggplot object or an image filename.")
   }
+
+  if(legend_position=="before"){
+    doc = .add_content_legend(doc, legend, bookmark, legend_args, body_add_figure_legend, envir)
+  }
+  doc = do.call(body_add_img2, c(list(doc=doc, src=src, width=width, height=height,
+                                     units=units, style=style), img_args))
+  if(legend_position=="after"){
+    doc = .add_content_legend(doc, legend, bookmark, legend_args, body_add_figure_legend, envir)
+  }
+  doc
 }
 
-add_content_legend = function(doc, legend, bookmark, legend_args, fun, envir){
+#' @importFrom utils modifyList
+#' @noRd
+.add_content_legend = function(doc, legend, bookmark, legend_args, fun, envir){
   if(is.null(legend)) return(doc)
-  args = utils::modifyList(list(envir=envir), legend_args, keep.null=TRUE)
+  args = modifyList(list(envir=envir), legend_args, keep.null=TRUE)
   do.call(fun, c(list(doc=doc, legend=legend, bookmark=bookmark), args))
-}
-
-
-# Section properties in Word describe the content preceding a section break.
-# Copy the final section so template-specific paper sizes and other properties survive.
-content_section = function(doc, landscape, narrow, dots){
-  checkmate::assert_flag(landscape)
-  if(isFALSE(landscape) && isFALSE(narrow)) return(NULL)
-  if(isTRUE(narrow)) narrow = c(1, 1)
-  if(!isFALSE(narrow)){
-    checkmate::assert_numeric(narrow, len=2, lower=0, any.missing=FALSE, finite=TRUE)
-  }
-  if(!is.null(dots$pos) && !identical(dots$pos, "after")){
-    cli_abort("Page layout changes require {.arg pos} to be {.val after}.")
-  }
-
-  xml = officer::docx_body_xml(doc)
-  ns = xml2::xml_ns(xml)
-  original = xml2::xml_find_first(xml, "/w:document/w:body/w:sectPr", ns)
-  if(inherits(original, "xml_missing")){
-    cli_abort("Cannot determine the current Word section properties.")
-  }
-  blocks = xml2::xml_find_all(xml, "/w:document/w:body/*[not(self::w:sectPr)]", ns)
-  cursor = officer::docx_current_block_xml(doc)
-  if(length(blocks)>0 && (is.null(cursor) ||
-                         !identical(xml2::xml_path(cursor), xml2::xml_path(tail(blocks, 1)[[1]])))){
-    cli_abort("Page layout changes require the cursor at the end of the document.")
-  }
-
-  # Copy into a temporary XML document without modifying the original.
-  temp = xml2::read_xml('<w:root xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"/>')
-  section = xml2::xml_add_child(temp, original, .copy=TRUE)
-  ns = xml2::xml_ns(section)
-  size = xml2::xml_find_first(section, "w:pgSz", ns)
-  margins = xml2::xml_find_first(section, "w:pgMar", ns)
-  if(landscape){
-    if(inherits(size, "xml_missing")){
-      cli_abort("Cannot determine the paper size for landscape orientation.")
-    }
-    w = as.numeric(xml2::xml_attr(size, "w:w", ns))
-    h = as.numeric(xml2::xml_attr(size, "w:h", ns))
-    if(anyNA(c(w, h))) cli_abort("Cannot determine the paper dimensions.")
-    if(w<h){
-      xml2::xml_set_attr(size, "w:w", as.character(h), ns)
-      xml2::xml_set_attr(size, "w:h", as.character(w), ns)
-    }
-    xml2::xml_set_attr(size, "w:orient", "landscape", ns)
-  }
-  if(!isFALSE(narrow)){
-    if(inherits(margins, "xml_missing")){
-      cli_abort("Cannot determine the current page margins.")
-    }
-    twips = as.character(round(rep(narrow, each=2)*1440/2.54))
-    xml2::xml_set_attrs(margins, stats::setNames(twips, c("w:left", "w:right", "w:top", "w:bottom")), ns)
-  }
-
-  list(original=original, modified=section)
-}
-
-start_content_section = function(doc, section){
-  if(is.null(section)) return(doc)
-  cursor = officer::docx_current_block_xml(doc)
-  if(is.null(cursor)) return(doc)
-  ns = xml2::xml_ns(cursor)
-  if(length(xml2::xml_find_all(cursor, "./w:pPr/w:sectPr", ns))==0){
-    doc = add_section_break(doc, section$original)
-  }
-  doc
-}
-
-end_content_section = function(doc, section){
-  if(is.null(section)) return(doc)
-  add_section_break(doc, section$modified)
-}
-
-add_section_break = function(doc, section){
-  doc = officer::body_add_par(doc, "")
-  par = officer::docx_current_block_xml(doc)
-  ns = xml2::xml_ns(par)
-  ppr = xml2::xml_find_first(par, "w:pPr", ns)
-  if(inherits(ppr, "xml_missing")) ppr = xml2::xml_add_child(par, "w:pPr")
-  xml2::xml_add_child(ppr, section, .copy=TRUE)
-  doc
 }
 
 

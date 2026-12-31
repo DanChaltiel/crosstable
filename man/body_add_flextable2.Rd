@@ -12,15 +12,13 @@ body_add_flextable2(
   ...,
   legend = attr(x, "legend"),
   legend_position = c("before", "after"),
-  legend_args = list(),
-  landscape = FALSE,
-  narrow = FALSE
+  legend_args = list()
 )
 }
 \arguments{
 \item{doc}{An \code{rdocx} object from \strong{officer}.}
 
-\item{x}{A \code{flextable} object. If it has a \code{"legend"} attribute, it is added.}
+\item{x}{A \code{flextable} object.}
 
 \item{bookmark}{Optional. Word bookmark name for the legend.}
 
@@ -28,14 +26,11 @@ body_add_flextable2(
 
 \item{...}{Passed to \code{\link[flextable:body_add_flextable]{flextable::body_add_flextable()}}.}
 
-\item{legend}{Legend text, or \code{NULL} to omit the legend. For plots and tables, defaults to the object's \code{"legend"} attribute.}
+\item{legend}{Legend text. Defaults to the object's \code{"legend"} attribute; use \code{NULL} to omit the legend. Supports glue and Markdown syntax.}
 
 \item{legend_position}{Position of the legend relative to the content.}
 
-\item{legend_args}{Additional named arguments passed to the corresponding legend helper.}
-\item{landscape}{If \code{TRUE}, use landscape orientation for the content and its legend. Otherwise retain the current orientation.}
-
-\item{narrow}{If \code{TRUE}, use 1 cm page margins. A positive numeric vector of length two sets horizontal and vertical margins in cm. \code{FALSE} retains the current margins.}
+\item{legend_args}{Additional named arguments passed to \code{\link[=body_add_table_legend]{body_add_table_legend()}}.}
 }
 \value{
 The docx object \code{doc}
@@ -43,12 +38,9 @@ The docx object \code{doc}
 \description{
 Extends \code{body_add_flextable()} by adding:
 \itemize{
-\item a legend (if \code{x} has a \code{"legend"} attribute), via \code{\link[=body_add_table_legend]{body_add_table_legend()}}
+\item a legend, via \code{\link[=body_add_table_legend]{body_add_table_legend()}}
 \item an optional empty line after the table
 }
-}
-\details{
-Page layout changes are supported when appending at the end of the document. They apply to the content and its legend only.
 }
 \examples{
 library(officer)
@@ -58,7 +50,8 @@ ft = flextable::flextable(head(iris)) \%>\%
 
 doc = read_docx() \%>\%
  body_add_normal("Text before") \%>\%
- body_add_flextable2(ft) \%>\%
+ body_add_flextable2(ft, bookmark="iris",
+                     legend_args=list(legend_prefix="Study population: ")) \%>\%
  body_add_normal("Text after")
 write_and_open(doc)
 }
