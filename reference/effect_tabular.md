@@ -2,9 +2,10 @@
 
 User can either use or extend these functions to configure effect
 calculation. The outcome is the second level of `by`, compared across
-levels of `x` against its first level. Risk differences use
-Newcombe-Wilson confidence intervals for independent proportions; odds
-ratios and relative risks use profile likelihood confidence intervals.
+levels of `x` against its first level, regardless of the configured
+factor contrasts. Risk differences use Newcombe-Wilson confidence
+intervals for independent proportions; odds ratios and relative risks
+use profile likelihood confidence intervals.
 
 ## Usage
 
