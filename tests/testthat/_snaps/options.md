@@ -57,8 +57,9 @@
       7  qsec_posix qsec_posix                    Mean (SD) 19/01/2010 (22.7 hours) 17/01/2010 (1.2 days) 19/01/2010 (2.2 days) 18/01/2010 (1.8 days)                                  Difference in means (t-test CI), ref='straight'\nvshaped minus straight: -2e+05 [-2e+05 to -2e+05]                  p value: <0.1 \n(Two Sample t-test)
       8        surv       surv                          t=0               1.0 (0/9)            1.0 (0/15)             1.0 (0/8)            1.0 (0/32)                                                                    Hazard ratio (Wald CI)\nvshaped vs straight: 0.11 [0.06 to 0.23]                       p value: <0.1 \n(Logrank test)
       9        surv       surv                        t=100               0.4 (5/4)            1.0 (0/15)             1.0 (0/8)            0.8 (5/27)                                                                    Hazard ratio (Wald CI)\nvshaped vs straight: 0.11 [0.06 to 0.23]                       p value: <0.1 \n(Logrank test)
-      10       surv       surv Median follow up [min ; max]       258 [120.1 ; 258]     400 [275.8 ; 472]   196.3 [140.8 ; 360]     304 [120.1 ; 472]                                                                    Hazard ratio (Wald CI)\nvshaped vs straight: 0.11 [0.06 to 0.23]                       p value: <0.1 \n(Logrank test)
+      10       surv       surv Median follow up [min ; max]        258 [71.1 ; 258]     400 [120.3 ; 472]   196.3 [140.8 ; 360]      304 [71.1 ; 472]                                                                    Hazard ratio (Wald CI)\nvshaped vs straight: 0.11 [0.06 to 0.23]                       p value: <0.1 \n(Logrank test)
       11       surv       surv              Median survival                    95.1                  <NA>                  <NA>                  <NA>                                                                    Hazard ratio (Wald CI)\nvshaped vs straight: 0.11 [0.06 to 0.23]                       p value: <0.1 \n(Logrank test)
+      12       surv       surv                           NA                       0                     0                     0                     0                                                                    Hazard ratio (Wald CI)\nvshaped vs straight: 0.11 [0.06 to 0.23]                       p value: <0.1 \n(Logrank test)
 
 ---
 
@@ -68,9 +69,9 @@
       a flextable object.
       col_keys: `label`, `variable`, `straight`, `vshaped`, `NA`, `Total`, `effect`, `test` 
       header has 2 row(s) 
-      body has 11 row(s) 
+      body has 12 row(s) 
       original dataset sample: 
-      'data.frame':	11 obs. of  9 variables:
+      'data.frame':	12 obs. of  9 variables:
        $ .id     : chr  "cyl" "cyl" "cyl" "cyl" ...
        $ label   : chr  "cyl" "cyl" "cyl" "cyl" ...
        $ variable: chr  "4" "6" "8" "NA" ...
@@ -107,9 +108,9 @@
       a flextable object.
       col_keys: `variable`, `straight`, `vshaped`, `NA`, `Total`, `effect`, `test` 
       header has 2 row(s) 
-      body has 15 row(s) 
+      body has 16 row(s) 
       original dataset sample: 
-      'data.frame':	15 obs. of  8 variables:
+      'data.frame':	16 obs. of  8 variables:
        $ .id     : chr  "cyl" "cyl" "cyl" "cyl" ...
        $ variable: chr  "cyl (cyl)" "4" "6" "8" ...
        $ straight: chr  NA "7 (87.5%, 100%)" "0" "0" ...
