@@ -78,7 +78,8 @@ display_effect = function(effect, digits = 4){
 #'
 #' User can either use or extend these functions to configure effect calculation.
 #' The outcome is the second level of `by`, compared across levels of `x` against
-#' its first level. Risk differences use Newcombe-Wilson confidence intervals
+#' its first level, regardless of the configured factor contrasts. Risk differences
+#' use Newcombe-Wilson confidence intervals
 #' for independent proportions; odds ratios and relative risks use profile
 #' likelihood confidence intervals.
 #'
@@ -98,7 +99,6 @@ NULL
 
 #' @keywords internal
 #' @noRd
-#' @importFrom dplyr n_distinct
 #' @importFrom glue glue
 #' @importFrom stats binomial confint glm
 #' @importFrom tibble tibble
@@ -106,8 +106,9 @@ calc_effect_tabular = function(x, by, conf_level=0.95, type=c("OR", "RR", "RD"))
   type = match.arg(type)
   tab = table(by, x)
   nn = paste0("x", colnames(tab)[-1])
-  if(ncol(tab) <= 1 || nrow(tab) > 2) return(NULL)
-  if(n_distinct(x, na.rm=T)==1 || n_distinct(by, na.rm=T)==1) return(NULL)
+  if(ncol(tab) <= 1 || nrow(tab) != 2) return(NULL)
+  n = colSums(tab)
+  if(n[1]==0 || sum(n>0)<2 || any(rowSums(tab)==0)) return(NULL)
 
   ref_x = colnames(tab)[1]
   ref_by = rownames(tab)[1]
@@ -115,18 +116,18 @@ calc_effect_tabular = function(x, by, conf_level=0.95, type=c("OR", "RR", "RD"))
   bynum = ifelse(by==ref_by, 0, 1)
 
   if(type=="OR"){
-    mod = tryCatch2(glm(bynum ~ x, family=binomial(link="logit")))
+    mod = tryCatch2(glm(bynum ~ x, family=binomial(link="logit"),
+                        contrasts=list(x="contr.treatment")))
     ci = tryCatch2(exp(confint(mod, level=conf_level)))
     mod_name = "glm-logit"
     effect_type_glue = "Odds ratio [{conf_level*100}% profile likelihood CI]"
   } else if(type=="RR"){
-    mod = tryCatch2(glm(bynum ~ x, family=binomial(link="log")))
+    mod = tryCatch2(glm(bynum ~ x, family=binomial(link="log"),
+                        contrasts=list(x="contr.treatment")))
     ci = tryCatch2(exp(confint(mod, level=conf_level)))
     mod_name = "glm-log"
     effect_type_glue = "Relative risk [{conf_level*100}% profile likelihood CI]"
   } else if(type=="RD"){
-    n = colSums(tab)
-    if(n[1]==0 || sum(n>0)<2 || any(rowSums(tab)==0)) return(NULL)
     p = as.numeric(tab[2, ]) / n
     effect = p[-1] - p[1]
     ci = vapply(seq_along(n)[-1], function(i){
