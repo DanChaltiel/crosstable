@@ -48,6 +48,8 @@ crosstable_options(
   add_max_cols = 25,
   gg_width,
   gg_height,
+  fig_width,
+  fig_height,
   format_legend_name,
   table_legend_par_before,
   table_legend_prefix,
@@ -151,7 +153,7 @@ crosstable_options(
 
 \item{generic_labels}{For setting \code{\link[=as_flextable]{as_flextable()}} arguments globally.}
 
-\item{units}{default units in \code{\link[=body_add_gg2]{body_add_gg2()}} and \code{\link[=body_add_img2]{body_add_img2()}}}
+\item{units}{default units in \code{\link[=body_add_figure2]{body_add_figure2()}}, \code{\link[=body_add_gg2]{body_add_gg2()}} and \code{\link[=body_add_img2]{body_add_img2()}}}
 
 \item{peek_docx}{behavior of \code{\link[=peek]{peek()}}, which will open a \code{docx} if \code{TRUE} (default) and an \code{xlsx} if \code{FALSE}}
 
@@ -160,6 +162,8 @@ crosstable_options(
 \item{add_max_cols}{max number of columns a crosstable can have to be added to a Word document}
 
 \item{gg_width, gg_height}{cf. \code{\link[=body_add_gg2]{body_add_gg2()}}}
+
+\item{fig_width, fig_height}{Default dimensions in \code{\link[=body_add_figure2]{body_add_figure2()}}. Fall back to \code{gg_width} and \code{gg_height} if unset.}
 
 \item{format_legend_name}{how the legend name ("Table", "Figure") is formatted. Default to \code{officer::fp_text_lite(bold=TRUE)}}
 

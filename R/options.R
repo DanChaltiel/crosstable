@@ -57,12 +57,13 @@
 #' @param table_legend_prefix,figure_legend_prefix a prefix before each legend, after the numbering
 #' @param font_code font family used to show code, most likely a monospaced typeface such as Consolas (default)
 #' @param peek_docx behavior of [peek()], which will open a `docx` if `TRUE` (default) and an `xlsx` if `FALSE`
-#' @param units default units in [body_add_gg2()] and [body_add_img2()]
+#' @param units default units in [body_add_figure2()], [body_add_gg2()] and [body_add_img2()]
 #' @param normal_font_size Font size in normal paragraph, cf. [body_add_normal()]
 #' @param normal_squish Should you squish text in normal paragraphs?
 #' @param title_squish Should you squish text in headers paragraphs?
 #' @param allow_break allow crosstable rows to break across pages
 #' @param gg_width,gg_height cf. [body_add_gg2()]
+#' @param fig_width,fig_height Default dimensions in [body_add_figure2()]. Fall back to `gg_width` and `gg_height` if unset.
 #' @param section_title,section_title_level,section_sentence cf. [body_add_table_section()]
 #' @param style_normal For specifying styles used in your `{officer}` template.
 #' @param style_image For specifying styles used in your `{officer}` template.
@@ -103,6 +104,7 @@ crosstable_options = function(
     font_code="Consolas",
     add_max_cols=25,
     gg_width, gg_height,
+    fig_width, fig_height,
     format_legend_name,
     table_legend_par_before,
     table_legend_prefix,

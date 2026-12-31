@@ -4,18 +4,31 @@
 \alias{body_add_flextable2}
 \title{Alternative to \code{\link[flextable:body_add_flextable]{flextable::body_add_flextable()}}}
 \usage{
-body_add_flextable2(doc, x, bookmark = NULL, append_line = TRUE, ...)
+body_add_flextable2(
+  doc,
+  x,
+  bookmark = NULL,
+  append_line = TRUE,
+  ...,
+  legend = attr(x, "legend"),
+  legend_args = list()
+)
 }
 \arguments{
 \item{doc}{An \code{rdocx} object from \strong{officer}.}
 
-\item{x}{A \code{flextable} object. If it has a \code{"legend"} attribute, it is added.}
+\item{x}{A \code{flextable} object.}
 
 \item{bookmark}{Optional. Word bookmark name for the legend.}
 
 \item{append_line}{Whether to add an empty line after the table.}
 
 \item{...}{Passed to \code{\link[flextable:body_add_flextable]{flextable::body_add_flextable()}}.}
+
+\item{legend}{Legend text. Defaults to the object's \code{"legend"} attribute; use \code{NULL} to omit the legend. Supports glue and Markdown syntax.}
+
+\item{legend_args}{Additional named arguments passed to \code{\link[=body_add_table_legend]{body_add_table_legend()}}.
+For example, \code{legend_args=list(legend_style="centered")}.}
 }
 \value{
 The docx object \code{doc}
@@ -23,7 +36,7 @@ The docx object \code{doc}
 \description{
 Extends \code{body_add_flextable()} by adding:
 \itemize{
-\item a legend (if \code{x} has a \code{"legend"} attribute), via \code{\link[=body_add_table_legend]{body_add_table_legend()}}
+\item a legend above the table, via \code{\link[=body_add_table_legend]{body_add_table_legend()}}
 \item an optional empty line after the table
 }
 }
@@ -35,7 +48,8 @@ ft = flextable::flextable(head(iris)) \%>\%
 
 doc = read_docx() \%>\%
  body_add_normal("Text before") \%>\%
- body_add_flextable2(ft) \%>\%
+ body_add_flextable2(ft, bookmark="iris",
+                     legend_args=list(legend_style="centered")) \%>\%
  body_add_normal("Text after")
 write_and_open(doc)
 }

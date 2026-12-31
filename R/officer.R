@@ -733,14 +733,17 @@ body_add_gg2 = function(doc, value,
 #' Alternative to [flextable::body_add_flextable()]
 #'
 #' Extends `body_add_flextable()` by adding:
-#' - a legend (if `x` has a `"legend"` attribute), via [body_add_table_legend()]
+#' - a legend above the table, via [body_add_table_legend()]
 #' - an optional empty line after the table
 #'
 #' @param doc An `rdocx` object from **officer**.
-#' @param x A `flextable` object. If it has a `"legend"` attribute, it is added.
+#' @param x A `flextable` object.
 #' @param bookmark Optional. Word bookmark name for the legend.
 #' @param append_line Whether to add an empty line after the table.
 #' @param ... Passed to [flextable::body_add_flextable()].
+#' @param legend Legend text. Defaults to the object's `"legend"` attribute; use `NULL` to omit the legend. Supports glue and Markdown syntax.
+#' @param legend_args Additional named arguments passed to [body_add_table_legend()].
+#'   For example, `legend_args=list(legend_style="centered")`.
 #'
 #' @return The docx object `doc`
 #' @export
@@ -753,25 +756,102 @@ body_add_gg2 = function(doc, value,
 #'
 #' doc = read_docx() %>%
 #'  body_add_normal("Text before") %>%
-#'  body_add_flextable2(ft) %>%
+#'  body_add_flextable2(ft, bookmark="iris",
+#'                      legend_args=list(legend_style="centered")) %>%
 #'  body_add_normal("Text after")
 #' write_and_open(doc)
 #' @importFrom cli cli_abort
 #' @importFrom flextable body_add_flextable
-body_add_flextable2 = function(doc, x, bookmark=NULL, append_line=TRUE, ...){
-  legend = attr(x, "legend")
+body_add_flextable2 = function(doc, x, bookmark=NULL, append_line=TRUE, ...,
+                               legend=attr(x, "legend"),
+                               legend_args=list()){
+  envir = parent.frame()
   if(is.null(x)){
     cli_abort("{caller_arg(x)} is NULL")
   }
-  if(!is.null(legend)){
-    doc = body_add_table_legend(doc, legend=legend, bookmark=bookmark)
-  }
+  doc = .add_content_legend(doc, legend, bookmark, legend_args, body_add_table_legend, envir)
   doc = body_add_flextable(doc, x, ...)
   if(isTRUE(append_line)){
     doc = body_add_normal(doc)
   }
   doc
 }
+
+#' Add a figure to an officer document
+#'
+#' The legend is added below the figure, via [body_add_figure_legend()].
+#'
+#' @param doc An `rdocx` object from **officer**.
+#' @param x A ggplot object or an image filename (PNG, JPEG, GIF, BMP, TIFF, SVG, EMF or WMF).
+#' @param width,height Width and height of the figure. Can be abbreviated to w and h.
+#'   Defaults can be set via `fig_width` and `fig_height` in [crosstable_options()].
+#' @param units Units for width and height. Defaults to the `units` option in [crosstable_options()].
+#' @param style Paragraph style. Defaults to the `style_image` option in [crosstable_options()] or the document's default paragraph style.
+#' @param res Resolution of the PNG image in ppi for ggplots.
+#' @param ... Passed to [ggplot2::ggsave()] for ggplots or [officer::body_add_img()] for image files.
+#' @param bookmark Optional. Word bookmark name for the legend.
+#' @param legend Legend text. Defaults to the object's `"legend"` attribute; use `NULL` to omit the legend. Supports glue and Markdown syntax.
+#' @param legend_args Additional named arguments passed to [body_add_figure_legend()].
+#'   For example, `legend_args=list(legend_style="centered")`.
+#'
+#' @return The docx object `doc`.
+#' @seealso [body_add_flextable2()]
+#' @export
+#' @importFrom cli cli_abort
+#' @importFrom rlang check_installed is_string
+#' @examples
+#' library(officer)
+#' library(ggplot2)
+#' # Set the legend attribute before adding ggplot layers
+#' p = ggplot(iris, aes(Sepal.Length, Petal.Length)) %>%
+#'   structure(legend="Sepal and petal length") +
+#'   geom_point()
+#' doc = read_docx() %>%
+#'   body_add_figure2(p, w=6, h=4, bookmark="iris",
+#'                    legend_args=list(legend_name="Supplementary figure",
+#'                                     par_after=TRUE))
+#' #write_and_open(doc)
+body_add_figure2 = function(doc, x,
+                            width=6, height=5, units="in",
+                            style=doc$default_styles$paragraph,
+                            res=300, ...,
+                            bookmark=NULL,
+                            legend=attr(x, "legend"),
+                            legend_args=list()){
+  if(missing(width)) width = getOption("crosstable_fig_width", getOption("crosstable_gg_width", width))
+  if(missing(height)) height = getOption("crosstable_fig_height", getOption("crosstable_gg_height", height))
+  if(missing(units)) units = getOption("crosstable_units", units)
+  if(missing(style)) style = getOption("crosstable_style_image", style)
+
+  envir = parent.frame()
+  units = match.arg(units, c("in", "cm", "mm"))
+  if(inherits(x, "ggplot")){
+    check_installed("ggplot2", reason="for function `body_add_figure2()` to work.")
+    src = tempfile(fileext=".png")
+    on.exit(unlink(src))
+    ggplot2::ggsave(src, x, width=width, height=height, units=units, dpi=res, ...)
+    doc = body_add_img2(doc, src, width, height, units, style)
+  } else if(is_string(x)){
+    ext = tolower(tools::file_ext(x))
+    if(!ext %in% c("png", "jpg", "jpeg", "gif", "bmp",
+                   "tif", "tiff", "svg", "emf", "wmf")){
+      cli_abort("Unsupported image file extension: {.val {ext}}.")
+    }
+    doc = body_add_img2(doc, x, width, height, units, style, ...)
+  } else {
+    cli_abort("{.arg x} must be a ggplot object or an image filename.")
+  }
+  .add_content_legend(doc, legend, bookmark, legend_args, body_add_figure_legend, envir)
+}
+
+#' @importFrom utils modifyList
+#' @noRd
+.add_content_legend = function(doc, legend, bookmark, legend_args, fun, envir){
+  if(is.null(legend)) return(doc)
+  args = modifyList(list(envir=envir), legend_args, keep.null=TRUE)
+  do.call(fun, c(list(doc=doc, legend=legend, bookmark=bookmark), args))
+}
+
 
 #' Replace text on several bookmarks at once
 #'

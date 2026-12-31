@@ -29,6 +29,8 @@ Crosstables for descriptive analyses. See documentation at <https://danchaltiel.
 -   Exclude missing observations from the analytical mean CI sample size. (#127)
 -   Ignore unknown options in `crosstable_options()` instead of storing them. (#153)
 
+-   Add `body_add_figure2()` for ggplots and images, and harmonize legend arguments with `body_add_flextable2()`. (#121)
+
 #### Minor breaking changes in labels
 
 -   `get_label()` now gains a new argument `recursive`. By default, labels are no longer
