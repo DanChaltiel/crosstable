@@ -802,10 +802,12 @@ body_add_flextable2 = function(doc, x, bookmark=NULL, append_line=TRUE, ...,
 #' @examples
 #' library(officer)
 #' library(ggplot2)
-#' p = ggplot(iris, aes(Sepal.Length, Petal.Length)) + geom_point()
+#' # Set the legend attribute before adding ggplot layers
+#' p = ggplot(iris, aes(Sepal.Length, Petal.Length)) %>%
+#'   structure(legend="Sepal and petal length") +
+#'   geom_point()
 #' doc = read_docx() %>%
 #'   body_add_figure2(p, w=6, h=4, bookmark="iris",
-#'                    legend="Sepal and petal length",
 #'                    legend_args=list(legend_name="Supplementary figure",
 #'                                     par_after=TRUE))
 #' #write_and_open(doc)

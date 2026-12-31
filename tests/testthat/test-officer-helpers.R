@@ -58,9 +58,9 @@ test_that("image legends follow the figure by default", {
 test_that("ggplots support inherited legends and explicit dimensions", {
   skip_if_not_installed("xml2")
   skip_if_not_installed("ggplot2")
-  p = ggplot2::ggplot(iris, ggplot2::aes(Sepal.Length, Petal.Length)) +
+  p = ggplot2::ggplot(iris, ggplot2::aes(Sepal.Length, Petal.Length)) %>%
+    structure(legend="Plot legend") +
     ggplot2::geom_point()
-  attr(p, "legend") = "Plot legend"
   doc = body_add_figure2(officer::read_docx(), p, w=3, h=3, units="in", res=72)
   xml = officer::docx_body_xml(doc)
   ns = xml2::xml_ns(xml)
