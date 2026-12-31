@@ -104,3 +104,11 @@ test_that("Stratified survival handles no complete cases", {
   expect_equal(x$A, x$Total)
 })
 
+test_that("Empty survival strata are retained with showNA='no'", {
+  df = tibble(s=survival::Surv(c(1, 2, NA, NA), c(1, 0, 0, 0)),
+              g=c("A", "A", "B", "C"))
+  ct = crosstable(df, s, by=g, times=0, showNA="no")
+  expect_true(all(c("B", "C") %in% names(ct)))
+  expect_true(all(is.na(ct$B)))
+  expect_true(all(is.na(ct$C)))
+})
