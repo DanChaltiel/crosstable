@@ -17,8 +17,10 @@
 
 - Favor simple, readable solutions over premature abstractions, optimizations, or excessive defensive programming.
 - Avoid speculative support for marginal use cases, particularly when it introduces dependencies or complexity.
-- Keep changes focused. Discuss unrelated improvements rather than including them in the current PR.
+- Prefer the smallest reasonable diff that solves the agreed problem. Preserve existing algorithms, helpers, and coding patterns whenever possible.
+- Keep changes focused. Discuss non-essential refactoring and unrelated improvements before implementing them.
 - Preserve existing behavior, API, and statistical conventions unless changing them is explicitly within scope.
+- Before committing, review the diff and remove unnecessary changes. Treat maintainer review time as a development cost.
 
 ## NSE and data masking
 
