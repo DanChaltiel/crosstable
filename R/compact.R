@@ -57,7 +57,7 @@ ct_compact.data.frame = function(data, name_from, name_to="variable", ...,
   assert_scalar(id_from)
 
   if(is.null(data[[name_to]])) data[[name_to]] = ""
-  added_col = make.unique(c(names(data), "added"))[ncol(data)+1]
+  added_col = make.unique(c(names(data), ".ct_added"))[ncol(data)+1]
   remove_cols = c(name_from, id_from, added_col)
   if(isTRUE(keep_id)){
     remove_cols = setdiff(remove_cols, id_from)

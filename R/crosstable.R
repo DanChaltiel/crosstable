@@ -390,12 +390,10 @@ crosstable = function(data, cols=everything(), ..., by=NULL,
   multiby = !is.null(data_y) && ncol_y>1
 
   # Function call -------------------------------------------------------
-  # Resolve display names before variable-specific filtering; keep data_y for tests and effects.
-  data_y_display = data_y
   if(ncol_y>0){
-    data_y_display[] = map(data_y, ~.quote_group_levels(.x, showNA, multiby))
+    data_y[] = map(data_y, ~.quote_group_levels(.x, showNA, multiby))
   }
-  by_levels = map(data_y_display, ~{
+  by_levels = map(data_y, ~{
     if(is.numeric(.x)) NULL
     else if(is.factor(.x) && anyNA(.x) && showNA!="no") levels(fct_na_value_to_level(.x, "NA"))
     else if(is.factor(.x)) levels(.x)
@@ -408,7 +406,7 @@ crosstable = function(data, cols=everything(), ..., by=NULL,
       mutate(across(everything(), ~paste(cur_column(), .x, sep="="))) %>%
       unite("y", sep = " & ") %>% pull()
 
-    data_y2 = data_y_display %>%
+    data_y2 = data_y %>%
       mutate(across(everything(), ~paste(cur_column(), .x, sep="="))) %>%
       unite(col="y", sep=" & ") %>%
       mutate(y=factor(y, levels=data_y_lvl))
@@ -425,8 +423,8 @@ crosstable = function(data, cols=everything(), ..., by=NULL,
     class(rtn) = c("crosstable_multiby", "crosstable", "tbl_df", "tbl", "data.frame")
 
   } else {
-    data_y2 = data_y_display
-    rtn = cross_by(data_x=data_x, data_y=data_y, by_display=data_y2[[1]], funs=funs, funs_arg=funs_arg,
+    data_y2 = data_y
+    rtn = cross_by(data_x=data_x, data_y=data_y, funs=funs, funs_arg=funs_arg,
                    percent_pattern=percent_pattern, percent_digits=percent_digits,
                    total=total, showNA=showNA, drop_levels=drop_levels,
                    remove_zero_percent=remove_zero_percent,

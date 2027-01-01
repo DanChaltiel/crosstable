@@ -5,8 +5,7 @@
 #' @keywords internal
 #' @noRd
 cross_categorical=function(data_x, data_y, showNA, total, label, percent_digits, percent_pattern,
-                           drop_levels, test, test_args, effect, effect_args, remove_zero_percent,
-                           by_display=data_y[[1]]){
+                           drop_levels, test, test_args, effect, effect_args, remove_zero_percent){
 
   stopifnot(ncol(data_x)==1 && (is.null(data_y) || ncol(data_y)==1))
   stopifnot(is.character.or.factor(data_x[[1]]))
@@ -19,6 +18,7 @@ cross_categorical=function(data_x, data_y, showNA, total, label, percent_digits,
     y_name = names(data_y)
   }
   if(isTRUE(drop_levels)) data_x[[1]] = fct_drop(data_x[[1]])
+  data_x[[1]] = .quote_row_levels(data_x[[1]], total)
 
   if(is.null(data_y)){
     rtn=summarize_categorical_single(data_x[[1]],
@@ -31,8 +31,7 @@ cross_categorical=function(data_x, data_y, showNA, total, label, percent_digits,
                                  total=total, digits=percent_digits,
                                  test=test, test_args=test_args,
                                  effect=effect, effect_args=effect_args,
-                                 remove_zero_percent=remove_zero_percent,
-                                 by_display=by_display)
+                                 remove_zero_percent=remove_zero_percent)
   } else {
     return(NULL)
   }
@@ -56,7 +55,6 @@ cross_categorical=function(data_x, data_y, showNA, total, label, percent_digits,
 summarize_categorical_single = function(x, showNA, total, digits, percent_pattern,
                                         remove_zero_percent=NULL, is_total_col=FALSE){
   show_missing = showNA=="always" || (showNA=="ifany" && (anyNA(x) || anyNA(levels(x))))
-  x = .quote_row_levels(x, total)
   tbd = x %>% 
     fct_na_value_to_level() %>% 
     fct_count() %>%
@@ -121,11 +119,7 @@ summarize_categorical_by = function(x, by,
                                     percent_pattern, margin,
                                     showNA, total, digits,
                                     test, test_args, effect, effect_args,
-                                    remove_zero_percent=NULL, by_display=by){
-  x_stat = x
-  by_stat = by
-  x = .quote_row_levels(x, total)
-  by = by_display
+                                    remove_zero_percent=NULL){
   if(is.null(remove_zero_percent)){
     remove_zero_percent = getOption("crosstable_remove_zero_percent", FALSE)
   }
@@ -235,16 +229,16 @@ summarize_categorical_by = function(x, by,
     percent_pattern2 = percent_pattern
     percent_pattern2$body=percent_pattern$total_col
     # if(any_p && !any_pcol_ci) percent_pattern2="{n} ({p_col})"
-    .total = summarize_categorical_single(x=x_stat, showNA=showNA, total=total,
+    .total = summarize_categorical_single(x=x, showNA=showNA, total=total,
                                           digits=digits, percent_pattern=percent_pattern2,
                                           is_total_col=TRUE)$value
   }
   if(effect) {
-    e = effect_args$effect_tabular(x_stat, by_stat, effect_args$conf_level)
+    e = effect_args$effect_tabular(x, by, effect_args$conf_level)
     .effect = effect_args$effect_display(e, digits = effect_args$digits)
   }
   if(test) {
-    .test = test_args$test_display(test_args$test_tabular(x_stat, by_stat), digits = test_args$plim,
+    .test = test_args$test_display(test_args$test_tabular(x, by), digits = test_args$plim,
                                    method = test_args$show_method)
   }
   rtn %>%

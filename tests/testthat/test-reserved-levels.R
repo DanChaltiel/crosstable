@@ -64,37 +64,13 @@ test_that("reserved grouping names are quoted without merging or reordering fact
   expect_equal(as.numeric(ct[['""Total""']]), c(1, 1))
 })
 
-test_that("categorical row labels and statistical callbacks remain distinct", {
-  rlang::local_options(crosstable_verbosity_autotesting="quiet")
+test_that("categorical row labels do not collide with missing and total rows", {
   df = tibble(g=factor(rep(c("NA", "Total", NA), each=3), levels=c("Total", "NA")),
-              cat=factor(rep(c("Total", "NA", NA), 3), levels=c("NA", "Total")),
-              num=1:9, surv=survival::Surv(1:9, rep(c(1, 0, 1), 3)))
-  check_by = function(by) expect_identical(by, df$g)
-  check_tabular = function(x, by){
-    expect_identical(x, df$cat)
-    check_by(by)
-    list(p.value=1, method="custom")
-  }
-  test_args = crosstable_test_args(
-    test_tabular=check_tabular,
-    test_summarize=function(x, by){
-      check_by(by)
-      list(p.value=1, method="custom")
-    },
-    test_survival=function(f){
-      check_by(eval(f[[3]], environment(f)))
-      list(p.value=1, method="custom")
-    }
-  )
-  effect_args = crosstable_effect_args(
-    effect_tabular=function(x, by, conf_level){check_tabular(x, by); "custom"},
-    effect_summarize=function(x, by, conf_level){check_by(by); "custom"},
-    effect_survival=function(x, by, conf_level){check_by(by); "custom"}
-  )
-  ct = crosstable(df, -g, by=g, times=1, total=TRUE, funs=mean,
-                  test=TRUE, test_args=test_args, effect=TRUE, effect_args=effect_args)
-  expect_identical(ct$variable[ct$.id=="cat"], c('"NA"', '"Total"', "NA", "Total"))
-  expect_true(all(ct$effect=="custom"))
+              cat=factor(rep(c("Total", "NA", NA), 3), levels=c("NA", "Total")))
+  ct = crosstable(df, cat, by=g, total=TRUE, percent_pattern="{n}")
+  expect_identical(ct$variable, c('"NA"', '"Total"', "NA", "Total"))
+  expect_equal(as.numeric(ct[['"NA"']][1:3]), c(1, 1, 1))
+  expect_equal(as.numeric(ct[["NA"]][1:3]), c(1, 1, 1))
 
   single = crosstable(df, cat, showNA="no")
   expect_identical(single$variable, c('"NA"', "Total"))

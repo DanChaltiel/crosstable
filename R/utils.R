@@ -816,3 +816,40 @@ is_one_sided = function(x) {
 `%0%` = function(x, y) {
   if(length(x)==0) y else x
 }
+
+# Quote only conflicting labels, retaining existing quoted labels and factor order.
+.quote_levels = function(x, reserved){
+  if(!is.character.or.factor(x)) return(x)
+  old = if(is.factor(x)) levels(x) else sort(unique(x), na.last=NA)
+  conflicts = old[old %in% reserved]
+  if(!length(conflicts)) return(x)
+
+  new = old
+  for(level in conflicts){
+    quoted = glue('"{level}"')
+    while(quoted %in% c(new, reserved)){
+      quoted = glue('"{quoted}"')
+    }
+    new[old %in% level] = quoted
+  }
+  # Freeze the original ordering of character levels before renaming.
+  if(!is.factor(x)) x = factor(x, levels=old) %>% copy_label_from(x)
+  attr(x, "levels") = new
+  x
+}
+
+.quote_group_levels = function(x, showNA, multiby=FALSE){
+  reserved = if(multiby) character() else c(".id", "label", "variable", "value",
+                                            "Total", "test", "effect")
+  # Multi-by component names are prefixed; only their NA encoding can collide.
+  if(showNA!="no" && (anyNA(x) || anyNA(levels(x)) || (!multiby && showNA=="always"))){
+    reserved = c(reserved, "NA")
+  }
+  .quote_levels(x, reserved)
+}
+
+.quote_row_levels = function(x, total){
+  # ct_compact also interprets the unquoted NA row label as missing.
+  reserved = c("NA", if(2 %in% total) "Total")
+  .quote_levels(x, reserved)
+}

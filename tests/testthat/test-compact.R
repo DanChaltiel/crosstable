@@ -242,13 +242,15 @@ test_that("Flextable: keepid", {
 
 test_that("Compacting preserves columns named gp and added", {
   df = tibble(label=c("A", "A"), variable=c("No", "Yes"),
-              gp=c(1, 2), added=c(3, 4), added.1=c(5, 6))
+              gp=c(1, 2), added=c(3, 4),
+              .ct_added=c(5, 6), .ct_added.1=c(7, 8))
 
   out = ct_compact(df, name_from="label")
   expect_identical(names(out), names(df))
   expect_equal(out$gp, c(NA_real_, 1, 2))
   expect_equal(out$added, c(NA_real_, 3, 4))
-  expect_equal(out$added.1, c(NA_real_, 5, 6))
+  expect_equal(out$.ct_added, c(NA_real_, 5, 6))
+  expect_equal(out$.ct_added.1, c(NA_real_, 7, 8))
 
   out = ct_compact(df, name_from="label", collapse="Yes")
   expect_equal(out, df[2, ] %>% mutate(variable="A"))
