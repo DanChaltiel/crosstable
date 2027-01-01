@@ -196,6 +196,13 @@ summarize_survival_by = function(surv, by, times, followup, total, digits, showN
     rtn[["NA"]] = "no NA"
   }
 
+  if(1 %in% total){
+    rtn_tot = summarize_survival_single(surv, times, digits, followup,
+                                         showNA=showNA) %>%
+      rename(Total="value")
+    rtn = left_join(rtn, rtn_tot, by="variable")
+  }
+
   .tests=.effect=NULL
   if(length(unique(by[valid & !is.na(by)]))>1){
     if(showNA=="no" && (test || effect)){
@@ -213,12 +220,6 @@ summarize_survival_by = function(surv, by, times, followup, total, digits, showN
   } else {
     if(test) .tests = "No test"
     if(effect) .effect = "No Effect"
-  }
-  if(1 %in% total){
-    rtn_tot = summarize_survival_single(surv, times, digits, followup,
-                                         showNA=showNA) %>%
-      rename(Total="value")
-    rtn = left_join(rtn, rtn_tot, by="variable")
   }
   rtn %>% mutate(test=.tests, effect=.effect) %>%
     select("variable", everything())

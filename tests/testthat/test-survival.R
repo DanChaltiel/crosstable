@@ -112,3 +112,38 @@ test_that("Empty survival strata are retained with showNA='no'", {
   expect_true(all(is.na(ct$B)))
   expect_true(all(is.na(ct$C)))
 })
+
+test_that("Survival totals and comparisons use the intended populations", {
+  surv = survival::Surv(c(2, 4, 6, 3, 5, 7, 8, NA),
+                        c(1, 0, 1, 1, 1, 0, 0, 0))
+  by = factor(c("A", "A", "A", "B", "B", "B", NA, "B"))
+  times = c(0, 3, 6)
+  test_args = crosstable_test_args()
+  effect_args = crosstable_effect_args()
+  grouped = function(showNA, compare=FALSE) {
+    summarize_survival_by(surv, by, times, followup=TRUE,
+                          total=1, digits=2, showNA=showNA,
+                          test=compare, test_args=test_args,
+                          effect=compare, effect_args=effect_args)
+  }
+
+  complete = !is.na(surv) & !is.na(by)
+  s = surv[complete]
+  g = by[complete]
+  expected_test = test_args$test_display(test_survival_logrank(s~g),
+                                        digits=test_args$plim, method=test_args$show_method)
+  expected_effect = effect_args$effect_display(effect_survival_coxph(s, by=g),
+                                               digits=effect_args$digits)
+
+  for(showNA in c("no", "ifany", "always")){
+    descriptive = grouped(showNA)
+    compared = grouped(showNA, compare=TRUE)
+    population = if(showNA=="no") surv[!is.na(by)] else surv
+    single = summarize_survival_single(population, times,
+                                       digits=2, followup=TRUE, showNA=showNA)
+    expect_equal(descriptive$Total, single$value)
+    expect_equal(compared[names(descriptive)], descriptive)
+    expect_equal(unique(compared$test), expected_test)
+    expect_equal(unique(compared$effect), expected_effect)
+  }
+})
