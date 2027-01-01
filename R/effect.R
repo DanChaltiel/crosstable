@@ -57,8 +57,8 @@ display_effect = function(effect, digits = 4){
     mutate(across(where(is.numeric),
                   ~format_fixed(.x, digits=digits)))
 
-  ci_inf = effect$summary$ci_inf
-  if(any(ci_inf=="error", na.rm=TRUE) && all(ci_inf=="error", na.rm=TRUE)){
+  ci_inf = na.omit(effect$summary$ci_inf)
+  if(length(ci_inf)>0 && all(ci_inf=="error")){
     x$ci = "[CI error]"
   } else {
     x$ci = glue("[{x$ci_inf} to {x$ci_sup}]")
@@ -235,7 +235,9 @@ NULL
 diff_mean_auto = function(x, by, conf_level=0.95, R=500) {
   by = fct_drop(as.factor(by))
   tab = table(by[!is.na(x)])
-  if(length(tab) != 2 || any(tab==0)) return(NULL)
+  not_two_groups = length(tab)!=2
+  empty_group = any(tab==0)
+  if(not_two_groups || empty_group) return(NULL)
 
   tryCatch({
     p_norm = test_normality(x, by)
@@ -259,7 +261,9 @@ diff_mean_boot = function(x, by, conf_level=0.95, R=500) {
   x = as.numeric(x)
   by = fct_drop(as.factor(by))
   tab = table(by[!is.na(x)])
-  if (length(tab) != 2 || any(tab==0)) return(NULL)
+  not_two_groups = length(tab)!=2
+  empty_group = any(tab==0)
+  if(not_two_groups || empty_group) return(NULL)
   by1 = names(tab)[1]
   by2 = names(tab)[2]
 
@@ -267,7 +271,7 @@ diff_mean_boot = function(x, by, conf_level=0.95, R=500) {
   effect.name = glue("{by2} minus {by1}")
   effect.type = "Difference in means (bootstrap CI)"
 
-  ci = c(NA_real_, NA_real_)
+  ci = NA_real_
   if(all(tab>=2)){
     beffect = map_dbl(1:R, ~ {
       ib = sample(length(x), replace = TRUE)
@@ -276,7 +280,6 @@ diff_mean_boot = function(x, by, conf_level=0.95, R=500) {
       mean(xi[byi == by2], na.rm = TRUE) - mean(xi[byi == by1], na.rm = TRUE)
     })
     ci = effect + qnorm((1-conf_level)/2) * c(1,-1) * sd(beffect, na.rm=TRUE)
-    # quantile(beffect, c(0.025,0.975)) #nearly the same CI
   }
 
   summary = tibble(name=effect.name, effect, ci_inf=ci[1], ci_sup=ci[2])
@@ -296,7 +299,9 @@ diff_median_boot = function(x, by, conf_level=0.95, R=500) {
   x=as.numeric(x)
   by = fct_drop(as.factor(by))
   tab = table(by[!is.na(x)])
-  if (length(tab) != 2 || any(tab==0)) return(NULL)
+  not_two_groups = length(tab)!=2
+  empty_group = any(tab==0)
+  if(not_two_groups || empty_group) return(NULL)
   by1 = names(tab)[1]
   by2 = names(tab)[2]
 
@@ -304,7 +309,7 @@ diff_median_boot = function(x, by, conf_level=0.95, R=500) {
   effect.name = glue("{by2} minus {by1}")
   effect.type = "Difference in medians (bootstrap CI)"
 
-  ci = c(NA_real_, NA_real_)
+  ci = NA_real_
   if(all(tab>=2)){
     beffect = map_dbl(1:R, ~ {
       ib = sample(length(x), replace = TRUE)
@@ -342,7 +347,9 @@ diff_mean_student = function(x, by, conf_level = 0.95) {
   x=as.numeric(x)
   by = fct_drop(as.factor(by))
   tab = table(by[!is.na(x)])
-  if (length(tab) != 2 || any(tab<2)) return(NULL)
+  not_two_groups = length(tab)!=2
+  small_group = any(tab<2)
+  if(not_two_groups || small_group) return(NULL)
 
   by1 = names(tab)[1]
   by2 = names(tab)[2]

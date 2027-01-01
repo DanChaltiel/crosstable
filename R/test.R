@@ -132,6 +132,7 @@ fisher_test = function(x, y, B=getOption("crosstable_fishertest_B", 1e5)){
 #' @author Dan Chaltiel, David Hajage
 # @importFrom nortest ad.test
 #' @importFrom stats bartlett.test kruskal.test oneway.test t.test
+#' @importFrom dplyr n_distinct
 #' @importFrom forcats fct_drop
 #' @export
 test_summarize_auto = function(x, g) {
@@ -140,8 +141,12 @@ test_summarize_auto = function(x, g) {
   ng = table(g[!is.na(x)])
   null_test = list(p.value=NULL, method=NULL)
 
-  if (length(ng) <= 1 || any(ng==0)) return(null_test)
-  if (length(unique(x[!is.na(g) & !is.na(x)]))<2) return(null_test)
+  not_enough_groups = length(ng)<=1
+  empty_group = any(ng==0)
+  if(not_enough_groups || empty_group) return(null_test)
+
+  no_variation = n_distinct(x[!is.na(g)], na.rm=TRUE)<2
+  if(no_variation) return(null_test)
 
   test = tryCatch({
     normg = test_normality(x, g)
@@ -279,6 +284,7 @@ test_summarize_linear_contrasts = function(x, y){
 #'
 #' @keywords internal
 #' @importFrom stats na.omit shapiro.test
+#' @importFrom dplyr n_distinct
 #' @importFrom forcats fct_drop
 # @importFrom nortest ad.test
 #' @noRd
@@ -287,15 +293,17 @@ test_normality = function(x, g){
   g = fct_drop(as.factor(g))
   if (any(table(g[!is.na(x)]) < 50)) {
     normg = tapply(x, g, function(x) {
-      x = x[!is.na(x)]
-      if(length(x)<3 || length(unique(x))==1) return(0)
+      x = na.omit(x)
+      too_small = length(x)<3
+      is_constant = n_distinct(x)==1
+      if(too_small || is_constant) return(0)
       if(length(x)>=5000) return(1)
       shapiro.test(x)$p.value
     })
   } else {
     normg = tapply(x, g, function(x) {
-      x = x[!is.na(x)]
-      if(length(unique(x))==1) return(0)
+      x = na.omit(x)
+      if(n_distinct(x)==1) return(0)
       ad.test(x)$p.value
     })
   }
