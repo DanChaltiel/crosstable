@@ -168,3 +168,24 @@ test_that("Effects Warnings", {
   )))
 })
 
+
+
+test_that("Bootstrap effects retain the estimate when a group is a singleton", {
+  x = c(42, NA, 1, 3)
+  by = factor(c("A", "A", "B", "B"), levels=c("A", "B", "C"))
+  for(fun in list(diff_mean_auto, diff_mean_boot, diff_median_boot)){
+    result = fun(x, by)
+    expect_equal(result$summary$effect, -40)
+    expect_true(all(is.na(c(result$summary$ci_inf, result$summary$ci_sup))))
+    expect_false(grepl("CI error", display_effect(result), fixed=TRUE))
+    expect_null(fun(c(NA_real_, NA, 1, 3), by))
+  }
+})
+
+test_that("Mean confidence intervals require two non-missing observations", {
+  for(x in list(42, c(42, NA_real_), c(NA_real_, NA_real_))){
+    for(B in c(0, 10)){
+      expect_true(all(is.na(confint_numeric(x, B=B))))
+    }
+  }
+})
