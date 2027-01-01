@@ -132,40 +132,46 @@ fisher_test = function(x, y, B=getOption("crosstable_fishertest_B", 1e5)){
 #' @author Dan Chaltiel, David Hajage
 # @importFrom nortest ad.test
 #' @importFrom stats bartlett.test kruskal.test oneway.test t.test
+#' @importFrom dplyr n_distinct
+#' @importFrom forcats fct_drop
 #' @export
 test_summarize_auto = function(x, g) {
-  ng = table(g)
   x = as.numeric(x)
+  g = fct_drop(as.factor(g))
+  ng = table(g[!is.na(x)])
   null_test = list(p.value=NULL, method=NULL)
 
-  if (length(ng) <= 1) {
-    return(null_test)
-  }
+  not_enough_groups = length(ng)<=1
+  empty_group = any(ng==0)
+  if(not_enough_groups || empty_group) return(null_test)
 
-  normg = test_normality(x, g)
-  k = length(ng)
+  no_variation = n_distinct(x[!is.na(g)], na.rm=TRUE)<2
+  if(no_variation) return(null_test)
 
-  if (any(normg < 0.05)) {
-    type = if (k == 2) "wilcox" else "kruskal"
-  } else {
-    bart = bartlett.test(x, g)$p.value
-    if (bart < 0.05) {
-      type = if (k == 2) "t.unequalvar" else "a.unequalvar"
+  test = tryCatch({
+    normg = test_normality(x, g)
+    k = length(ng)
+
+    if (any(normg < 0.05)) {
+      type = if (k == 2) "wilcox" else "kruskal"
     } else {
-      type = if (k == 2) "t.equalvar" else "a.equalvar"
+      bart = bartlett.test(x, g)$p.value
+      if (bart < 0.05) {
+        type = if (k == 2) "t.unequalvar" else "a.unequalvar"
+      } else {
+        type = if (k == 2) "t.equalvar" else "a.equalvar"
+      }
     }
-  }
-  test = tryCatch(
     switch(type,
            wilcox = wilcox_test2(x, g),
            kruskal = kruskal.test(x, g),
            t.unequalvar = t.test(x ~ g, var.equal = FALSE),
            t.equalvar = t.test(x ~ g, var.equal = TRUE),
            a.unequalvar = oneway.test(x ~ g, var.equal = FALSE),
-           a.equalvar = oneway.test(x ~ g, var.equal = TRUE)),
-    error=function(e) null_test
-  )
+           a.equalvar = oneway.test(x ~ g, var.equal = TRUE))
+  }, error=function(e) null_test)
 
+  if(is.null(test$p.value) || is.na(test$p.value)) return(null_test)
   list(p.value = test$p.value,
        method = test$method)
 }
@@ -278,19 +284,26 @@ test_summarize_linear_contrasts = function(x, y){
 #'
 #' @keywords internal
 #' @importFrom stats na.omit shapiro.test
+#' @importFrom dplyr n_distinct
+#' @importFrom forcats fct_drop
 # @importFrom nortest ad.test
 #' @noRd
 test_normality = function(x, g){
   x=as.numeric(x)
-  if (any(table(g) < 50)) {
+  g = fct_drop(as.factor(g))
+  if (any(table(g[!is.na(x)]) < 50)) {
     normg = tapply(x, g, function(x) {
-      if(length(na.omit(x))<3 || length(unique(x))==1) return(0)
+      x = na.omit(x)
+      too_small = length(x)<3
+      is_constant = n_distinct(x)==1
+      if(too_small || is_constant) return(0)
       if(length(x)>=5000) return(1)
       shapiro.test(x)$p.value
     })
   } else {
     normg = tapply(x, g, function(x) {
-      if(length(unique(x))==1) return(0)
+      x = na.omit(x)
+      if(n_distinct(x)==1) return(0)
       ad.test(x)$p.value
     })
   }

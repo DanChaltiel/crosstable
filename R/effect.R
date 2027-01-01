@@ -57,7 +57,8 @@ display_effect = function(effect, digits = 4){
     mutate(across(where(is.numeric),
                   ~format_fixed(.x, digits=digits)))
 
-  if(all(effect$summary$ci_inf=="error", na.rm=TRUE)){
+  ci_inf = na.omit(effect$summary$ci_inf)
+  if(length(ci_inf)>0 && all(ci_inf=="error")){
     x$ci = "[CI error]"
   } else {
     x$ci = glue("[{x$ci_inf} to {x$ci_sup}]")
@@ -232,17 +233,19 @@ NULL
 #' @author Dan Chaltiel, David Hajage
 #' @export
 diff_mean_auto = function(x, by, conf_level=0.95, R=500) {
-  tab = table(by)
-  if(length(tab) != 2) return(NULL)
-  p_norm = test_normality(x, by)
-  type = if(any(p_norm < 0.05)) "boot" else "student"
+  by = fct_drop(as.factor(by))
+  tab = table(by[!is.na(x)])
+  not_two_groups = length(tab)!=2
+  empty_group = any(tab==0)
+  if(not_two_groups || empty_group) return(NULL)
 
-  tryCatch(
+  tryCatch({
+    p_norm = test_normality(x, by)
+    type = if(any(p_norm < 0.05)) "boot" else "student"
     switch(type,
            boot = diff_mean_boot(x, by, conf_level, R),
-           student = diff_mean_student(x, by, conf_level)),
-    error=function(e) NULL
-  )
+           student = diff_mean_student(x, by, conf_level))
+  }, error=function(e) NULL)
 }
 
 
@@ -256,8 +259,11 @@ diff_mean_auto = function(x, by, conf_level=0.95, R=500) {
 #' @importFrom tibble tibble
 diff_mean_boot = function(x, by, conf_level=0.95, R=500) {
   x = as.numeric(x)
-  tab = table(by)
-  if (length(tab) != 2) return(NULL)
+  by = fct_drop(as.factor(by))
+  tab = table(by[!is.na(x)])
+  not_two_groups = length(tab)!=2
+  empty_group = any(tab==0)
+  if(not_two_groups || empty_group) return(NULL)
   by1 = names(tab)[1]
   by2 = names(tab)[2]
 
@@ -265,14 +271,16 @@ diff_mean_boot = function(x, by, conf_level=0.95, R=500) {
   effect.name = glue("{by2} minus {by1}")
   effect.type = "Difference in means (bootstrap CI)"
 
-  beffect = map_dbl(1:R, ~ {
-    ib = sample(length(x), replace = TRUE)
-    xi = x[ib]
-    byi = by[ib]
-    mean(xi[byi == by2], na.rm = TRUE) - mean(xi[byi == by1], na.rm = TRUE)
-  })
-  ci = effect + qnorm((1-conf_level)/2) * c(1,-1) * sd(beffect, na.rm=TRUE)
-  # quantile(beffect, c(0.025,0.975)) #nearly the same CI
+  ci = NA_real_
+  if(all(tab>=2)){
+    beffect = map_dbl(1:R, ~ {
+      ib = sample(length(x), replace = TRUE)
+      xi = x[ib]
+      byi = by[ib]
+      mean(xi[byi == by2], na.rm = TRUE) - mean(xi[byi == by1], na.rm = TRUE)
+    })
+    ci = effect + qnorm((1-conf_level)/2) * c(1,-1) * sd(beffect, na.rm=TRUE)
+  }
 
   summary = tibble(name=effect.name, effect, ci_inf=ci[1], ci_sup=ci[2])
   reference = glue(", ref='{by1}'")
@@ -289,8 +297,11 @@ diff_mean_boot = function(x, by, conf_level=0.95, R=500) {
 #' @importFrom tibble tibble
 diff_median_boot = function(x, by, conf_level=0.95, R=500) {
   x=as.numeric(x)
-  tab = table(by)
-  if (length(tab) != 2) return(NULL)
+  by = fct_drop(as.factor(by))
+  tab = table(by[!is.na(x)])
+  not_two_groups = length(tab)!=2
+  empty_group = any(tab==0)
+  if(not_two_groups || empty_group) return(NULL)
   by1 = names(tab)[1]
   by2 = names(tab)[2]
 
@@ -298,14 +309,17 @@ diff_median_boot = function(x, by, conf_level=0.95, R=500) {
   effect.name = glue("{by2} minus {by1}")
   effect.type = "Difference in medians (bootstrap CI)"
 
-  beffect = map_dbl(1:R, ~ {
-    ib = sample(length(x), replace = TRUE)
-    xi = x[ib]
-    byi = by[ib]
-    median(xi[byi == by2], na.rm = TRUE) - median(xi[byi == by1], na.rm = TRUE)
-  })
-  probs = c((1-conf_level)/2, (1+conf_level)/2)
-  ci = quantile(beffect, probs=probs, na.rm=TRUE)
+  ci = NA_real_
+  if(all(tab>=2)){
+    beffect = map_dbl(1:R, ~ {
+      ib = sample(length(x), replace = TRUE)
+      xi = x[ib]
+      byi = by[ib]
+      median(xi[byi == by2], na.rm = TRUE) - median(xi[byi == by1], na.rm = TRUE)
+    })
+    probs = c((1-conf_level)/2, (1+conf_level)/2)
+    if(sum(!is.na(beffect))>=2) ci = quantile(beffect, probs=probs, na.rm=TRUE)
+  }
 
   summary = tibble(name=effect.name, effect, ci_inf=ci[1], ci_sup=ci[2])
   reference = glue(", ref='{by1}'")
@@ -325,32 +339,37 @@ diff_median = function(...){
 #' @describeIn effect_summary  calculate a "difference in means" effect using `t.test` confidence intervals
 #' @author Dan Chaltiel, David Hajage
 #' @export
-#' @importFrom forcats fct_rev
+#' @importFrom forcats fct_drop fct_rev
 #' @importFrom glue glue
 #' @importFrom stats bartlett.test t.test
 #' @importFrom tibble tibble
 diff_mean_student = function(x, by, conf_level = 0.95) {
   x=as.numeric(x)
-  tab = table(by)
-  if (length(tab) != 2) return(NULL)
+  by = fct_drop(as.factor(by))
+  tab = table(by[!is.na(x)])
+  not_two_groups = length(tab)!=2
+  small_group = any(tab<2)
+  if(not_two_groups || small_group) return(NULL)
 
   by1 = names(tab)[1]
   by2 = names(tab)[2]
   effect = mean(x[by==by2], na.rm = TRUE) - mean(x[by==by1], na.rm = TRUE)
   effect.name = glue("{by2} minus {by1}")
 
-  bartlettg = bartlett.test(x, by)$p.value
+  bartlettg = tryCatch(bartlett.test(x, by)$p.value, error=function(e) NA_real_)
+  if(is.na(bartlettg)) return(NULL)
   if (bartlettg < 0.05) {
     type = "t.unequalvar"
     effect.type = "Difference in means (Welch CI)"
-  } else if (bartlettg > 0.05 & length(tab) == 2) {
+  } else {
     type = "t.equalvar"
     effect.type = "Difference in means (t-test CI)"
   }
   by = fct_rev(by) #because t.test messes up the reference
-  test = switch(type,
+  test = tryCatch(switch(type,
                 t.unequalvar = t.test(x ~  by, var.equal = FALSE, conf.level = conf_level),
-                t.equalvar = t.test(x ~  by, var.equal = TRUE, conf.level = conf_level))
+                t.equalvar = t.test(x ~  by, var.equal = TRUE, conf.level = conf_level)), error=function(e) NULL)
+  if(is.null(test)) return(NULL)
   ci = unname(test$conf.int)
 
   summary = tibble(name=effect.name, effect, ci_inf=ci[1], ci_sup=ci[2])
