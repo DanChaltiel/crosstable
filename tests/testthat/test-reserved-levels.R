@@ -45,7 +45,7 @@ test_that("reserved grouping names are quoted without merging or reordering fact
               cat=rep(c("a", "b"), length(lv)), num=seq_len(2*length(lv)),
               surv=survival::Surv(seq_len(2*length(lv)), rep(1, 2*length(lv))))
   expected = c('"test"', '"effect"', '"""Total"""', '"Total"', '""Total""', '".id"', '"label"',
-               '"variable"', '"value"', '"gp"', '"added"', "ordinary")
+               '"variable"', '"value"', "gp", "added", "ordinary")
   ct = crosstable(df, -g, by=g, times=1, funs=mean, total=TRUE)
   expect_identical(names(ct), c(".id", "label", "variable", expected, "Total"))
   expect_identical(attr(ct, "by_levels")$g, expected)
@@ -54,7 +54,10 @@ test_that("reserved grouping names are quoted without merging or reordering fact
                seq(1.5, by=2, length.out=length(lv)))
   expect_equal(as.numeric(unlist(ct[ct$.id=="surv" & ct$variable=="Median survival", expected])),
                seq(1.5, by=2, length.out=length(lv)))
-  expect_true(all(expected %in% names(ct_compact(ct))))
+  compact = ct_compact(ct)
+  expect_true(all(expected %in% names(compact)))
+  expect_identical(compact$gp[!is.na(compact$gp)], ct$gp[!is.na(ct$gp)])
+  expect_identical(compact$added[!is.na(compact$added)], ct$added[!is.na(ct$added)])
 
   df = tibble(g=c("Total", '"Total"', "A"), x=c(1, NA, 2), y=c(1, 2, NA))
   ct = crosstable(df, -g, by=g, showNA="no", funs=mean, unique_numeric=0)

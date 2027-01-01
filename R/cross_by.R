@@ -124,7 +124,7 @@ cross_by = function(data_x, data_y, funs, funs_arg, percent_pattern, total, perc
 
 .quote_group_levels = function(x, showNA, multiby=FALSE){
   reserved = if(multiby) character() else c(".id", "label", "variable", "value",
-                                            "Total", "test", "effect", "gp", "added")
+                                            "Total", "test", "effect")
   # Multi-by component names are prefixed; only their NA encoding can collide.
   if(showNA!="no" && (anyNA(x) || anyNA(levels(x)) || (!multiby && showNA=="always"))){
     reserved = c(reserved, "NA")
