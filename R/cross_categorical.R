@@ -18,7 +18,9 @@ cross_categorical=function(data_x, data_y, showNA, total, label, percent_digits,
     y_name = names(data_y)
   }
   if(isTRUE(drop_levels)) data_x[[1]] = fct_drop(data_x[[1]])
-  data_x[[1]] = .quote_row_levels(data_x[[1]], total)
+  # ct_compact also interprets the unquoted NA row label as missing.
+  reserved = c("NA", if(2 %in% total) "Total")
+  data_x[[1]] = .quote_levels(data_x[[1]], reserved)
 
   if(is.null(data_y)){
     rtn=summarize_categorical_single(data_x[[1]],

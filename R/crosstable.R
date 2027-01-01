@@ -391,7 +391,16 @@ crosstable = function(data, cols=everything(), ..., by=NULL,
 
   # Function call -------------------------------------------------------
   if(ncol_y>0){
-    data_y[] = map(data_y, ~.quote_group_levels(.x, showNA, multiby))
+    data_y[] = map(data_y, ~{
+      reserved = if(multiby) character() else
+        c(".id", "label", "variable", "value", "Total", "test", "effect")
+      # Multi-by component names are prefixed; only their NA encoding can collide.
+      if(showNA!="no" && (anyNA(.x) || anyNA(levels(.x)) ||
+                          (!multiby && showNA=="always"))){
+        reserved = c(reserved, "NA")
+      }
+      .quote_levels(.x, reserved)
+    })
   }
   by_levels = map(data_y, ~{
     if(is.numeric(.x)) NULL

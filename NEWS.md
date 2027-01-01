@@ -5,7 +5,7 @@ Crosstables for descriptive analyses. See documentation at <https://danchaltiel.
 
 #### Bug fixes and improvements
 
--   Quote user-provided categorical labels when they collide with reserved crosstable names, without merging distinct groups. Renamed labels are also used by statistical callbacks. (#170)
+-   Quote user-provided categorical levels and correlation column names when they collide with reserved crosstable names. Error if quoting would merge existing levels; renamed levels are also used by statistical callbacks. (#170)
 
 -   Compute survival totals independently of tests and effects. (#166)
 

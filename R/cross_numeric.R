@@ -25,10 +25,12 @@ cross_numeric = function(data_x, data_y, funs, funs_arg, showNA, total,
                                    cor_digits, cor_method,  test, test_args,
                                    effect, effect_args)
   } else if(!is.date(data_x[[1]]) && is.numeric.and.not.surv(data_y[[1]])){
+    if(y_name %in% c(".id", "label", "variable", "Total", "test", "effect")){
+      y_name = as.character(glue('"{y_name}"'))
+    }
     rtn = summarize_numeric_numeric(data_x[[1]], data_y[[1]], method=cor_method,
                                     digits=cor_digits, test=test, test_args) %>%
-      rename(!!y_name:="value") %>%
-      rename("label2"=any_of("label"))
+      rename(!!y_name:="value")
   } else {
     return(NULL)
   }

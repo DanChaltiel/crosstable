@@ -39,12 +39,12 @@ test_that("literal and missing NA groups are distinct in all summaries", {
 })
 
 test_that("reserved grouping names are quoted without merging or reordering factor levels", {
-  lv = c("test", "effect", "Total", '"Total"', '""Total""', ".id", "label",
+  lv = c("test", "effect", "Total", ".id", "label",
          "variable", "value", "gp", "added", "ordinary")
   df = tibble(g=factor(rep(lv, each=2), levels=lv),
               cat=rep(c("a", "b"), length(lv)), num=seq_len(2*length(lv)),
               surv=survival::Surv(seq_len(2*length(lv)), rep(1, 2*length(lv))))
-  expected = c('"test"', '"effect"', '"""Total"""', '"Total"', '""Total""', '".id"', '"label"',
+  expected = c('"test"', '"effect"', '"Total"', '".id"', '"label"',
                '"variable"', '"value"', "gp", "added", "ordinary")
   ct = crosstable(df, -g, by=g, times=1, funs=mean, total=TRUE)
   expect_identical(names(ct), c(".id", "label", "variable", expected, "Total"))
@@ -59,9 +59,32 @@ test_that("reserved grouping names are quoted without merging or reordering fact
   expect_identical(compact$gp[!is.na(compact$gp)], ct$gp[!is.na(ct$gp)])
   expect_identical(compact$added[!is.na(compact$added)], ct$added[!is.na(ct$added)])
 
-  df = tibble(g=c("Total", '"Total"', "A"), x=c(1, NA, 2), y=c(1, 2, NA))
+  df = tibble(g=c("Total", "B", "A"), x=c(1, NA, 2), y=c(1, 2, NA))
   ct = crosstable(df, -g, by=g, showNA="no", funs=mean, unique_numeric=0)
-  expect_equal(as.numeric(ct[['""Total""']]), c(1, 1))
+  expect_equal(as.numeric(ct[['"Total"']]), c(1, 1))
+})
+
+test_that("quoting reserved levels cannot merge existing quoted levels", {
+  df = tibble(g=c("Total", '"Total"', "A"), x=1:3)
+  expect_error(crosstable(df, x, by=g, unique_numeric=0),
+               class="crosstable_reserved_level_error")
+  df = tibble(x=factor(c("NA", '"NA"', NA)))
+  expect_error(crosstable(df), class="crosstable_reserved_level_error")
+})
+
+test_that("reserved correlation column names are quoted", {
+  df = tibble(x=1:5, y=c(1, 3, 2, 5, 4))
+  ref = crosstable(df, x, by=y, test=TRUE, unique_numeric=0)
+  for(nm in c(".id", "label", "variable", "Total", "test", "effect")){
+    names(df)[2] = nm
+    ct = crosstable(df, x, by=all_of(nm), test=TRUE, unique_numeric=0, label=FALSE)
+    expect_identical(names(ct), c(".id", "label", "variable", glue('"{nm}"') %>% as.character(), "test"))
+    expect_identical(ct[[glue('"{nm}"')]], ref$y)
+    expect_identical(ct$test, ref$test)
+  }
+  df = tibble(x=1:5, y=c(1, 3, 2, 5, 4)) %>% apply_labels(y="label")
+  ct = crosstable(df, x, by=y, unique_numeric=0)
+  expect_identical(ct[['"label"']], ref$y)
 })
 
 test_that("categorical row labels do not collide with missing and total rows", {
