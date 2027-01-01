@@ -5,6 +5,8 @@ Crosstables for descriptive analyses. See documentation at <https://danchaltiel.
 
 #### Bug fixes and improvements
 
+-   Quote user-provided categorical labels when they collide with reserved crosstable names, without changing statistical groups or merging literal "NA" with missing observations. (#170)
+
 -   Compute survival totals independently of tests and effects. (#166)
 
 -   Fix statistical tests and effect estimates for empty, constant or very small samples. Report missing confidence intervals when too few observations are available. (#168)

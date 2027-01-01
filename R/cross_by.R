@@ -1,6 +1,6 @@
 
 #' @importFrom cli cli_abort cli_warn
-#' @importFrom dplyr filter if_else pull
+#' @importFrom dplyr filter pull
 #' @importFrom forcats fct_drop
 #' @importFrom glue glue glue_data
 #' @importFrom purrr imap list_rbind
@@ -9,11 +9,14 @@
 #' @noRd
 cross_by = function(data_x, data_y, funs, funs_arg, percent_pattern, total, percent_digits,
                     showNA, label, test, times, followup, drop_levels, remove_zero_percent,
-                    test_args, cor_method, effect, effect_args){
+                    test_args, cor_method, effect, effect_args, by_display=data_y[[1]]){
   if(!is.null(data_y) && ncol(data_y)>1) cli_abort(glue("data_y has {ncol(data_y)} columns (max=1)"))
   errors = rlang::env()
 
-  if(isTRUE(drop_levels) & is.factor(data_y[[1]])) data_y[[1]] = fct_drop(data_y[[1]])
+  if(isTRUE(drop_levels) & is.factor(data_y[[1]])){
+    by_display = fct_drop(by_display)
+    data_y[[1]] = fct_drop(data_y[[1]])
+  }
 
   by_levels = length(unique(na.omit(data_y[[1]])))
   if(!is.numeric(data_y[[1]]) && isTRUE(effect) && by_levels!=2){
@@ -25,19 +28,6 @@ cross_by = function(data_x, data_y, funs, funs_arg, percent_pattern, total, perc
   }
 
   rtn_tbl = imap(data_x, ~{
-    if(!is.period(.x) && anyNA(.x) && "NA" %in% .x) {
-      x_lab = get_label(.x)
-      .x = if_else(.x!="NA", .x, factor("\"NA\""))
-      if(is.factor(.x)) .x = fct_drop(.x, only="NA")
-      .x = set_label(.x, x_lab)
-    }
-    if(!is.list(.x)){ #TODO is.list pour les erreurs, mieux vaudrait une classe spéciale?
-      data_x[.y] = .x
-      # errors[[.y]] = data.frame(name=.y, class="list")
-      # return(NULL)
-    }
-
-
     if(showNA=="no" && !is.Surv(.x)){
       if(is.null(data_y)){
         data_x = data_x %>% filter(!is.na(data_x[[.y]]))
@@ -45,6 +35,8 @@ cross_by = function(data_x, data_y, funs, funs_arg, percent_pattern, total, perc
         cc = !is.na(data_x[[.y]]) & !is.na(data_y[[1]])
         data_x = data_x %>% filter(cc)
         data_y = data_y %>% filter(cc)
+        by_display = by_display[cc]
+        if(is.character(data_y[[1]]) && is.factor(by_display)) by_display = fct_drop(by_display)
       }
     }
 
@@ -60,16 +52,19 @@ cross_by = function(data_x, data_y, funs, funs_arg, percent_pattern, total, perc
       rtn=cross_numeric(data_x[.y], data_y, funs=funs, funs_arg=funs_arg,
                         showNA=showNA, total=total, label=label,
                         cor_digits=percent_digits, cor_method=cor_method,
-                        test=test, test_args=test_args, effect=effect, effect_args=effect_args)
+                        test=test, test_args=test_args, effect=effect, effect_args=effect_args,
+                        by_display=by_display)
     } else if(is.character.or.factor(.x)){
       rtn=cross_categorical(data_x[.y], data_y, percent_pattern=percent_pattern,
                             showNA=showNA, total=total, label=label, percent_digits=percent_digits,
                             drop_levels=drop_levels, remove_zero_percent=remove_zero_percent,
-                            test=test, test_args=test_args, effect=effect, effect_args=effect_args)
+                            test=test, test_args=test_args, effect=effect, effect_args=effect_args,
+                            by_display=by_display)
     } else if(is.Surv(.x)){
       rtn=cross_survival(data_x[.y], data_y, times=times, followup=followup,
                          showNA=showNA, total=total, label=label, surv_digits=percent_digits,
-                         test=test, test_args=test_args, effect=effect, effect_args=effect_args)
+                         test=test, test_args=test_args, effect=effect, effect_args=effect_args,
+                         by_display=by_display)
     } else {
       rtn=NULL
     }
@@ -104,4 +99,41 @@ cross_by = function(data_x, data_y, funs, funs_arg, percent_pattern, total, perc
 
   rownames(rtn_tbl)=NULL
   return(rtn_tbl)
+}
+
+# Quote only conflicting labels, retaining existing quoted labels and factor order.
+.quote_levels = function(x, reserved){
+  if(!is.character.or.factor(x)) return(x)
+  old = if(is.factor(x)) levels(x) else sort(unique(x), na.last=NA)
+  conflicts = old[old %in% reserved]
+  if(!length(conflicts)) return(x)
+
+  new = old
+  for(level in conflicts){
+    quoted = glue('"{level}"')
+    while(quoted %in% c(new, reserved)){
+      quoted = glue('"{quoted}"')
+    }
+    new[old %in% level] = quoted
+  }
+  # Freeze the original ordering of character levels before renaming.
+  if(!is.factor(x)) x = factor(x, levels=old)
+  attr(x, "levels") = new
+  x
+}
+
+.quote_group_levels = function(x, showNA, multiby=FALSE){
+  reserved = if(multiby) character() else c(".id", "label", "variable", "value",
+                                            "Total", "test", "effect", "gp", "added")
+  # Multi-by component names are prefixed; only their NA encoding can collide.
+  if(showNA!="no" && (anyNA(x) || anyNA(levels(x)) || (!multiby && showNA=="always"))){
+    reserved = c(reserved, "NA")
+  }
+  .quote_levels(x, reserved)
+}
+
+.quote_row_levels = function(x, total){
+  # ct_compact also interprets the unquoted NA row label as missing.
+  reserved = c("NA", if(2 %in% total) "Total")
+  .quote_levels(x, reserved)
 }

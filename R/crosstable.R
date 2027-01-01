@@ -390,9 +390,14 @@ crosstable = function(data, cols=everything(), ..., by=NULL,
   multiby = !is.null(data_y) && ncol_y>1
 
   # Function call -------------------------------------------------------
-  by_levels = map(data_y, ~{
+  # Resolve display names before variable-specific filtering; keep data_y for tests and effects.
+  data_y_display = data_y
+  if(ncol_y>0){
+    data_y_display[] = map(data_y, ~.quote_group_levels(.x, showNA, multiby))
+  }
+  by_levels = map(data_y_display, ~{
     if(is.numeric(.x)) NULL
-    else if(is.factor(.x) && anyNA(.x)) levels(fct_na_value_to_level(.x, "NA"))
+    else if(is.factor(.x) && anyNA(.x) && showNA!="no") levels(fct_na_value_to_level(.x, "NA"))
     else if(is.factor(.x)) levels(.x)
     else sort(unique(as.character(.x)), na.last=TRUE)
   })
@@ -403,10 +408,11 @@ crosstable = function(data, cols=everything(), ..., by=NULL,
       mutate(across(everything(), ~paste(cur_column(), .x, sep="="))) %>%
       unite("y", sep = " & ") %>% pull()
 
-    data_y2 = data_y %>%
+    data_y2 = data_y_display %>%
       mutate(across(everything(), ~paste(cur_column(), .x, sep="="))) %>%
       unite(col="y", sep=" & ") %>%
       mutate(y=factor(y, levels=data_y_lvl))
+    if(showNA=="no") data_y2$y[!complete.cases(data_y)] = NA
 
     rtn = cross_by(data_x=data_x, data_y=data_y2, funs=funs, funs_arg=funs_arg,
                    percent_pattern=percent_pattern, total=total,
@@ -419,8 +425,8 @@ crosstable = function(data, cols=everything(), ..., by=NULL,
     class(rtn) = c("crosstable_multiby", "crosstable", "tbl_df", "tbl", "data.frame")
 
   } else {
-    data_y2 = data_y
-    rtn = cross_by(data_x=data_x, data_y=data_y, funs=funs, funs_arg=funs_arg,
+    data_y2 = data_y_display
+    rtn = cross_by(data_x=data_x, data_y=data_y, by_display=data_y2[[1]], funs=funs, funs_arg=funs_arg,
                    percent_pattern=percent_pattern, percent_digits=percent_digits,
                    total=total, showNA=showNA, drop_levels=drop_levels,
                    remove_zero_percent=remove_zero_percent,
@@ -448,7 +454,16 @@ crosstable = function(data, cols=everything(), ..., by=NULL,
   } else {
     attr(rtn, "by") = byname
     attr(rtn, "by_label") = get_label(data_y)
-    attr(rtn, "by_table") = table(data_y2)
+    if(!multiby && is.character.or.factor(data_y2[[1]])){
+      by_table = table(data_y2, useNA=showNA)
+      dimnames(by_table)[[1]][is.na(dimnames(by_table)[[1]])] = "NA"
+      if(showNA=="always" && !anyNA(by_levels[[1]]) && !"NA" %in% by_levels[[1]]){
+        by_levels[[1]] = c(by_levels[[1]], "NA")
+      }
+    } else {
+      by_table = table(data_y2)
+    }
+    attr(rtn, "by_table") = by_table
     attr(rtn, "by_levels") = by_levels
   }
   return(rtn)

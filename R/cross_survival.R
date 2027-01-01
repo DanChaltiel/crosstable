@@ -5,7 +5,7 @@
 #' @keywords internal
 #' @noRd
 cross_survival=function(data_x, data_y, showNA, total, label, surv_digits, times, followup,
-                        margin, test, test_args, effect, effect_args){
+                        margin, test, test_args, effect, effect_args, by_display=data_y[[1]]){
   check_installed("survival", reason="for survival data to be described using `crosstable()`.")
 
   stopifnot(ncol(data_x)==1 && (is.null(data_y) || ncol(data_y)==1))
@@ -25,13 +25,13 @@ cross_survival=function(data_x, data_y, showNA, total, label, surv_digits, times
   } else if(is.character.or.factor(data_y[[1]])){
     rtn=summarize_survival_by(data_x[[1]], data_y[[1]], times=times, followup=followup,
                               digits=surv_digits, total=total, showNA=showNA, test=test,
-                              test_args=test_args, effect=effect, effect_args=effect_args)
+                              test_args=test_args, effect=effect, effect_args=effect_args,
+                              by_display=by_display)
   } else {
     return(NULL)
   }
 
   rtn = rtn %>%
-    rename("label2"=any_of("label")) %>%
     mutate(.id=names(data_x), label=unname(x_name)) %>%
     select(".id", "label", everything()) %>%
     as_tibble()
@@ -113,15 +113,18 @@ summarize_survival_single = function(surv, times, digits, followup, showNA="ifan
 #' @keywords internal
 #' @noRd
 summarize_survival_by = function(surv, by, times, followup, total, digits, showNA,
-                                 test, test_args, effect, effect_args) {
+                                 test, test_args, effect, effect_args, by_display=by) {
   assert_class(surv, "Surv")
+  by2 = by_display
   if(showNA=="no"){
     keep = !is.na(by)
     surv = surv[keep]
     by = by[keep]
-    by2 = by
+    by2 = by2[keep]
+  } else if(is.factor(by2)){
+    if(anyNA(by2)) by2 = fct_na_value_to_level(by2, "NA")
   } else {
-    by2 = replace_na(as.character(by), "NA")
+    by2 = replace_na(as.character(by2), "NA")
   }
 
   valid = !is.na(surv)

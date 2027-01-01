@@ -5,7 +5,8 @@
 #' @importFrom tibble as_tibble
 #' @noRd
 cross_numeric = function(data_x, data_y, funs, funs_arg, showNA, total,
-                         label, cor_digits, cor_method,  test, test_args, effect, effect_args) {
+                         label, cor_digits, cor_method,  test, test_args, effect, effect_args,
+                         by_display=data_y[[1]]) {
   assert(ncol(data_x)==1)
   assert(is.null(data_y) || ncol(data_y)==1)
   if(!is.period(data_x[[1]])) assert_numeric(data_x[[1]])
@@ -23,17 +24,17 @@ cross_numeric = function(data_x, data_y, funs, funs_arg, showNA, total,
   } else if(is.character.or.factor(data_y[[1]])) {
     rtn = summarize_numeric_factor(data_x[[1]], data_y[[1]], funs, funs_arg, showNA, total,
                                    cor_digits, cor_method,  test, test_args,
-                                   effect, effect_args)
+                                   effect, effect_args, by_display=by_display)
   } else if(!is.date(data_x[[1]]) && is.numeric.and.not.surv(data_y[[1]])){
     rtn = summarize_numeric_numeric(data_x[[1]], data_y[[1]], method=cor_method,
                                     digits=cor_digits, test=test, test_args) %>%
-      rename(!!y_name:="value")
+      rename(!!y_name:="value") %>%
+      rename("label2"=any_of("label"))
   } else {
     return(NULL)
   }
 
   rtn = rtn %>%
-    rename("label2"=any_of("label")) %>%
     mutate(.id=names(data_x), label=unname(x_name)) %>%
     select(".id", "label", everything()) %>%
     as_tibble()
@@ -90,7 +91,7 @@ summarize_numeric_single = function(x, funs, funs_arg){
 #' @noRd
 summarize_numeric_factor = function(x, by, funs, funs_arg, showNA, total,
                                     cor_digits, cor_method, test, test_args,
-                                    effect, effect_args){
+                                    effect, effect_args, by_display=by){
   x_stat = x
   if(inherits(x, "difftime")){
     x_stat = as.numeric(x, units="auto")
@@ -114,6 +115,7 @@ summarize_numeric_factor = function(x, by, funs, funs_arg, showNA, total,
     .total = summarize_numeric_single(x, funs=funs, funs_arg=funs_arg)[["value"]]
   }
 
+  by = by_display
   if(.showNA){
     if(!anyNA(by)) .na="no NA"
     by = fct_na_value_to_level(by, "NA")
