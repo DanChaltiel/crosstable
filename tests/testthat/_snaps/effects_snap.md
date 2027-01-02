@@ -301,7 +301,7 @@
       13   qsec_posix                           Difference in means (t-test CI), ref='FALSE'\nTRUE minus FALSE: 3.6e+04 [-1.5e+05 to 2.2e+05]
       14         cyl3                                                                                                              No effect?
       15        dummy                                                                                                              No effect?
-      16 dummy_num_vs                                 Difference in means (bootstrap CI), ref='FALSE'\nTRUE minus FALSE: 0.07 [-0.23 to 0.37]
+      16 dummy_num_vs                                      Difference in means (bootstrap CI), ref='FALSE'\nTRUE minus FALSE: 0.07 [NA to NA]
       17       dummy2                                                                                                              No effect?
       18         test                           Odds ratio [95% profile likelihood CI], ref='TRUE vs FALSE'\nB vs A: 1.1e+08 [1.2e-151 to NA]
       19         surv                                                              Hazard ratio (Wald CI)\nTRUE vs FALSE: 0.66 [0.08 to 5.41]
@@ -343,26 +343,26 @@
       Cannot calculate crosstable effects for variables `cyl3`, `dummy`, and `dummy2`
     Output
                   .id                                                                                                                     effect
-      1           mpg                                   Difference in means (bootstrap CI), ref='FALSE'\nTRUE minus FALSE: -1.44 [-4.44 to 1.56]
+      1           mpg                                   Difference in means (bootstrap CI), ref='FALSE'\nTRUE minus FALSE: -1.44 [-4.28 to 1.40]
       2           cyl         Relative risk [95% profile likelihood CI], ref='TRUE vs FALSE'\n6 vs 4: error [CI error]\n8 vs 4: error [CI error]
-      3          disp                               Difference in means (bootstrap CI), ref='FALSE'\nTRUE minus FALSE: -68.57 [-134.26 to -2.87]
-      4            hp                                Difference in means (bootstrap CI), ref='FALSE'\nTRUE minus FALSE: -23.72 [-67.39 to 19.96]
-      5          drat                                   Difference in means (bootstrap CI), ref='FALSE'\nTRUE minus FALSE: -0.05 [-0.63 to 0.52]
-      6            wt                                 Difference in means (bootstrap CI), ref='FALSE'\nTRUE minus FALSE: 4.6e-04 [-0.57 to 0.57]
-      7          qsec                                    Difference in means (bootstrap CI), ref='FALSE'\nTRUE minus FALSE: 0.42 [-1.69 to 2.53]
+      3          disp                               Difference in means (bootstrap CI), ref='FALSE'\nTRUE minus FALSE: -68.57 [-133.29 to -3.84]
+      4            hp                                Difference in means (bootstrap CI), ref='FALSE'\nTRUE minus FALSE: -23.72 [-66.54 to 19.11]
+      5          drat                                   Difference in means (bootstrap CI), ref='FALSE'\nTRUE minus FALSE: -0.05 [-0.62 to 0.51]
+      6            wt                                 Difference in means (bootstrap CI), ref='FALSE'\nTRUE minus FALSE: 4.6e-04 [-0.55 to 0.55]
+      7          qsec                                    Difference in means (bootstrap CI), ref='FALSE'\nTRUE minus FALSE: 0.42 [-1.64 to 2.48]
       8            vs                    Relative risk [95% profile likelihood CI], ref='TRUE vs FALSE'\nvshaped vs straight: 5.5e+07 [CI error]
       9            am                        Relative risk [95% profile likelihood CI], ref='TRUE vs FALSE'\nmanual vs auto: 0.57 [0.03 to 3.80]
       10         gear Relative risk [95% profile likelihood CI], ref='TRUE vs FALSE'\n4 vs 3: 2.89 [0.32 to 56.97]\n5 vs 3: 2.60 [0.12 to 58.04]
-      11         carb                                    Difference in means (bootstrap CI), ref='FALSE'\nTRUE minus FALSE: 1.01 [-1.06 to 3.08]
-      12      hp_date                                Difference in means (bootstrap CI), ref='FALSE'\nTRUE minus FALSE: -23.72 [-67.43 to 20.00]
-      13   qsec_posix                           Difference in means (bootstrap CI), ref='FALSE'\nTRUE minus FALSE: 3.6e+04 [-1.4e+05 to 2.2e+05]
+      11         carb                                    Difference in means (bootstrap CI), ref='FALSE'\nTRUE minus FALSE: 1.01 [-1.09 to 3.11]
+      12      hp_date                                Difference in means (bootstrap CI), ref='FALSE'\nTRUE minus FALSE: -23.72 [-66.58 to 19.15]
+      13   qsec_posix                           Difference in means (bootstrap CI), ref='FALSE'\nTRUE minus FALSE: 3.6e+04 [-1.5e+05 to 2.2e+05]
       14         cyl3                                                                                                                 No effect?
       15        dummy                                                                                                                 No effect?
-      16 dummy_num_vs                                    Difference in means (bootstrap CI), ref='FALSE'\nTRUE minus FALSE: 0.07 [-0.25 to 0.38]
+      16 dummy_num_vs                                         Difference in means (bootstrap CI), ref='FALSE'\nTRUE minus FALSE: 0.07 [NA to NA]
       17       dummy2                                                                                                                 No effect?
       18         test                                 Relative risk [95% profile likelihood CI], ref='TRUE vs FALSE'\nB vs A: 7.0e+07 [CI error]
       19         surv                                                                 Hazard ratio (Wald CI)\nTRUE vs FALSE: 0.66 [0.08 to 5.41]
-      20         diff                                Difference in means (bootstrap CI), ref='FALSE'\nTRUE minus FALSE: -24.13 [-67.37 to 19.10]
+      20         diff                                Difference in means (bootstrap CI), ref='FALSE'\nTRUE minus FALSE: -24.13 [-68.37 to 20.11]
 
 # Effect - .x='cyl6' - median/RD
 
@@ -375,26 +375,26 @@
       Cannot calculate crosstable effects for variables `cyl3`, `dummy`, and `dummy2`
     Output
                   .id                                                                                                                    effect
-      1           mpg                                 Difference in medians (bootstrap CI), ref='FALSE'\nTRUE minus FALSE: 1.35 [-5.53 to 4.00]
+      1           mpg                                 Difference in medians (bootstrap CI), ref='FALSE'\nTRUE minus FALSE: 1.35 [-5.20 to 4.00]
       2           cyl     Risk difference [95% Newcombe-Wilson CI], ref='TRUE vs FALSE'\n6 vs 4: 1.00 [0.44 to 1.00]\n8 vs 4: 0 [-0.28 to 0.23]
-      3          disp                           Difference in medians (bootstrap CI), ref='FALSE'\nTRUE minus FALSE: -108.20 [-159.00 to 78.30]
-      4            hp                             Difference in medians (bootstrap CI), ref='FALSE'\nTRUE minus FALSE: -27.00 [-75.00 to 53.35]
-      5          drat                                 Difference in medians (bootstrap CI), ref='FALSE'\nTRUE minus FALSE: 0.08 [-0.95 to 0.74]
-      6            wt                                 Difference in medians (bootstrap CI), ref='FALSE'\nTRUE minus FALSE: 0.01 [-0.67 to 0.66]
-      7          qsec                                 Difference in medians (bootstrap CI), ref='FALSE'\nTRUE minus FALSE: 1.00 [-2.17 to 2.82]
+      3          disp                           Difference in medians (bootstrap CI), ref='FALSE'\nTRUE minus FALSE: -108.20 [-158.77 to 77.95]
+      4            hp                             Difference in medians (bootstrap CI), ref='FALSE'\nTRUE minus FALSE: -27.00 [-75.00 to 43.50]
+      5          drat                                 Difference in medians (bootstrap CI), ref='FALSE'\nTRUE minus FALSE: 0.08 [-0.97 to 0.76]
+      6            wt                                 Difference in medians (bootstrap CI), ref='FALSE'\nTRUE minus FALSE: 0.01 [-0.67 to 0.68]
+      7          qsec                                 Difference in medians (bootstrap CI), ref='FALSE'\nTRUE minus FALSE: 1.00 [-2.48 to 2.80]
       8            vs                  Risk difference [95% Newcombe-Wilson CI], ref='TRUE vs FALSE'\nvshaped vs straight: 0.08 [-0.28 to 0.33]
       9            am                      Risk difference [95% Newcombe-Wilson CI], ref='TRUE vs FALSE'\nmanual vs auto: -0.08 [-0.32 to 0.25]
       10         gear Risk difference [95% Newcombe-Wilson CI], ref='TRUE vs FALSE'\n4 vs 3: 0.15 [-0.16 to 0.48]\n5 vs 3: 0.12 [-0.18 to 0.55]
-      11         carb                                 Difference in medians (bootstrap CI), ref='FALSE'\nTRUE minus FALSE: 2.00 [-2.00 to 4.00]
-      12      hp_date                             Difference in medians (bootstrap CI), ref='FALSE'\nTRUE minus FALSE: -27.00 [-75.00 to 50.80]
-      13   qsec_posix                        Difference in medians (bootstrap CI), ref='FALSE'\nTRUE minus FALSE: 8.6e+04 [-2.1e+05 to 2.4e+05]
+      11         carb                                 Difference in medians (bootstrap CI), ref='FALSE'\nTRUE minus FALSE: 2.00 [-1.00 to 4.00]
+      12      hp_date                             Difference in medians (bootstrap CI), ref='FALSE'\nTRUE minus FALSE: -27.00 [-75.00 to 49.02]
+      13   qsec_posix                        Difference in medians (bootstrap CI), ref='FALSE'\nTRUE minus FALSE: 8.6e+04 [-1.9e+05 to 2.4e+05]
       14         cyl3                                                                                                                No effect?
       15        dummy                                                                                                                No effect?
-      16 dummy_num_vs                                           Difference in medians (bootstrap CI), ref='FALSE'\nTRUE minus FALSE: 0 [0 to 0]
+      16 dummy_num_vs                                         Difference in medians (bootstrap CI), ref='FALSE'\nTRUE minus FALSE: 0 [NA to NA]
       17       dummy2                                                                                                                No effect?
       18         test                               Risk difference [95% Newcombe-Wilson CI], ref='TRUE vs FALSE'\nB vs A: 0.27 [-0.02 to 0.52]
       19         surv                                                                Hazard ratio (Wald CI)\nTRUE vs FALSE: 0.66 [0.08 to 5.41]
-      20         diff                             Difference in medians (bootstrap CI), ref='FALSE'\nTRUE minus FALSE: -28.73 [-77.82 to 46.87]
+      20         diff                             Difference in medians (bootstrap CI), ref='FALSE'\nTRUE minus FALSE: -28.73 [-77.22 to 54.10]
 
 # Effect - .x='test' - mean/OR (default)
 
