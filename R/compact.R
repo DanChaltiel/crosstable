@@ -57,7 +57,8 @@ ct_compact.data.frame = function(data, name_from, name_to="variable", ...,
   assert_scalar(id_from)
 
   if(is.null(data[[name_to]])) data[[name_to]] = ""
-  remove_cols = c(name_from, id_from, "gp", "added")
+  added_col = make.unique(c(names(data), ".ct_added"))[ncol(data)+1]
+  remove_cols = c(name_from, id_from, added_col)
   if(isTRUE(keep_id)){
     remove_cols = setdiff(remove_cols, id_from)
   }
@@ -90,8 +91,8 @@ ct_compact.data.frame = function(data, name_from, name_to="variable", ...,
     # Create and insert header rows
     distinct(across(all_of(id_from)), 
              !!name_to := as.character(.data[[name_from]])) %>%
-    bind_rows(data, .id="added") %>%
-    arrange(factor(.data[[id_from]], levels=.env$id_levels), added) %>%
+    bind_rows(data, .id=added_col) %>%
+    arrange(factor(.data[[id_from]], levels=.env$id_levels), .data[[added_col]]) %>%
     # Preserve wrapped values before removing rows
     mutate(
       across(all_of(wrap_cols),
@@ -101,7 +102,7 @@ ct_compact.data.frame = function(data, name_from, name_to="variable", ...,
     ) %>%
     # Keep the original matching row and replace its level with the label
     filter(!(.data[[id_from]] %in% .env$collapse_grp) |
-             (added=="2" & .data[[name_to]] %in% .env$collapse)) %>%
+             (.data[[added_col]]=="2" & .data[[name_to]] %in% .env$collapse)) %>%
     mutate(
       !!name_to := if_else(.data[[id_from]] %in% .env$collapse_grp,
                            as.character(.data[[name_from]]), .data[[name_to]])

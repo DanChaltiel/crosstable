@@ -1,6 +1,6 @@
 
 #' @importFrom cli cli_abort cli_warn
-#' @importFrom dplyr filter if_else pull
+#' @importFrom dplyr filter pull
 #' @importFrom forcats fct_drop
 #' @importFrom glue glue glue_data
 #' @importFrom purrr imap list_rbind
@@ -25,19 +25,6 @@ cross_by = function(data_x, data_y, funs, funs_arg, percent_pattern, total, perc
   }
 
   rtn_tbl = imap(data_x, ~{
-    if(!is.period(.x) && anyNA(.x) && "NA" %in% .x) {
-      x_lab = get_label(.x)
-      .x = if_else(.x!="NA", .x, factor("\"NA\""))
-      if(is.factor(.x)) .x = fct_drop(.x, only="NA")
-      .x = set_label(.x, x_lab)
-    }
-    if(!is.list(.x)){ #TODO is.list pour les erreurs, mieux vaudrait une classe spéciale?
-      data_x[.y] = .x
-      # errors[[.y]] = data.frame(name=.y, class="list")
-      # return(NULL)
-    }
-
-
     if(showNA=="no" && !is.Surv(.x)){
       if(is.null(data_y)){
         data_x = data_x %>% filter(!is.na(data_x[[.y]]))

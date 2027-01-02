@@ -390,9 +390,21 @@ crosstable = function(data, cols=everything(), ..., by=NULL,
   multiby = !is.null(data_y) && ncol_y>1
 
   # Function call -------------------------------------------------------
+  if(ncol_y>0){
+    data_y[] = map(data_y, ~{
+      reserved = if(multiby) character() else
+        c(".id", "label", "variable", "value", "Total", "test", "effect")
+      # Multi-by component names are prefixed; only their NA encoding can collide.
+      if(showNA!="no" && (anyNA(.x) || anyNA(levels(.x)) ||
+                          (!multiby && showNA=="always"))){
+        reserved = c(reserved, "NA")
+      }
+      .quote_levels(.x, reserved)
+    })
+  }
   by_levels = map(data_y, ~{
     if(is.numeric(.x)) NULL
-    else if(is.factor(.x) && anyNA(.x)) levels(fct_na_value_to_level(.x, "NA"))
+    else if(is.factor(.x) && anyNA(.x) && showNA!="no") levels(fct_na_value_to_level(.x, "NA"))
     else if(is.factor(.x)) levels(.x)
     else sort(unique(as.character(.x)), na.last=TRUE)
   })
@@ -407,6 +419,7 @@ crosstable = function(data, cols=everything(), ..., by=NULL,
       mutate(across(everything(), ~paste(cur_column(), .x, sep="="))) %>%
       unite(col="y", sep=" & ") %>%
       mutate(y=factor(y, levels=data_y_lvl))
+    if(showNA=="no") data_y2$y[!complete.cases(data_y)] = NA
 
     rtn = cross_by(data_x=data_x, data_y=data_y2, funs=funs, funs_arg=funs_arg,
                    percent_pattern=percent_pattern, total=total,
@@ -429,6 +442,13 @@ crosstable = function(data, cols=everything(), ..., by=NULL,
     class(rtn) = c("crosstable", "tbl_df", "tbl", "data.frame")
   }
 
+  by_table = table(data_y2)
+  if(!multiby && is.character.or.factor(data_y2[[1]])){
+    by_table = table(data_y2, useNA=showNA)
+    names(by_table) = replace_na(names(by_table), "NA")
+    by_levels[[1]] = names(by_table)
+  }
+
   # Attributes and return -----------------------------------------------
   debug$x_class = x_class
   debug$y_class = y_class
@@ -448,7 +468,7 @@ crosstable = function(data, cols=everything(), ..., by=NULL,
   } else {
     attr(rtn, "by") = byname
     attr(rtn, "by_label") = get_label(data_y)
-    attr(rtn, "by_table") = table(data_y2)
+    attr(rtn, "by_table") = by_table
     attr(rtn, "by_levels") = by_levels
   }
   return(rtn)

@@ -229,3 +229,19 @@ test_that("Special summary functions", {
   ct = crosstable(x, funs_arg=list(dig=2, zero_digits=NULL)) %>% as.data.frame()
   expect_equal(ct[1,4], "0.00 / 0.00")
 })
+
+test_that("Numeric summaries handle empty and all-missing groups", {
+  df = data.frame(
+    x = 1:4,
+    g = factor(c("A", "A", "B", "B"), levels=c("A", "B", "C"))
+  )
+  ct = crosstable(df, x, by=g, funs=mean, unique_numeric=0, drop_levels=FALSE)
+  expect_equal(as.numeric(ct$A), 1.5)
+  expect_equal(as.numeric(ct$B), 3.5)
+  expect_identical(ct$C, "NaN")
+
+  df$x[3:4] = NA_real_
+  ct = crosstable(df, x, by=g, funs=mean, unique_numeric=0, drop_levels=TRUE)
+  expect_equal(as.numeric(ct$A), 1.5)
+  expect_identical(ct$B, NA_character_)
+})

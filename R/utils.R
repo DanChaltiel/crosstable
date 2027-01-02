@@ -816,3 +816,23 @@ is_one_sided = function(x) {
 `%0%` = function(x, y) {
   if(length(x)==0) y else x
 }
+
+# Quote reserved labels without merging or reordering levels.
+.quote_levels = function(x, reserved){
+  if(!is.character.or.factor(x)) return(x)
+  old = if(is.factor(x)) levels(x) else sort(unique(x), na.last=NA)
+  conflict = old %in% reserved
+  if(!any(conflict)) return(x)
+
+  quoted = glue('"{old[conflict]}"')
+  if(any(quoted %in% old)){
+    cli_abort(c("Quoting reserved levels would collide with existing levels: {.val {quoted[quoted %in% old]}}.",
+                i="Remove surrounding quotes if they are accidental, or rename one of the conflicting levels.",
+                i="Reserved names: {.val {reserved}}."),
+              class="crosstable_reserved_level_error")
+  }
+
+  if(!is.factor(x)) x = factor(x, levels=old) %>% copy_label_from(x)
+  levels(x)[conflict] = quoted
+  x
+}

@@ -97,11 +97,11 @@
        - attr(*, "by")= chr "vs"
        - attr(*, "by_label")= Named chr "Engine"
         ..- attr(*, "names")= chr "vs"
-       - attr(*, "by_table")= 'table' int [1:2(1d)] 9 15
+       - attr(*, "by_table")= 'table' int [1:3(1d)] 9 15 8
         ..- attr(*, "dimnames")=List of 1
-        .. ..$ vs: chr [1:2] "straight" "vshaped"
+        .. ..$ : chr [1:3] "straight" "vshaped" "NA"
        - attr(*, "by_levels")=List of 1
-        ..$ vs: chr [1:3] "straight" "vshaped" NA
+        ..$ vs: chr [1:3] "straight" "vshaped" "NA"
     Code
       ft_opt
     Output
@@ -135,9 +135,9 @@
        - attr(*, "by")= chr "vs"
        - attr(*, "by_label")= Named chr "Engine"
         ..- attr(*, "names")= chr "vs"
-       - attr(*, "by_table")= 'table' int [1:2(1d)] 9 15
+       - attr(*, "by_table")= 'table' int [1:3(1d)] 9 15 8
         ..- attr(*, "dimnames")=List of 1
-        .. ..$ vs: chr [1:2] "straight" "vshaped"
+        .. ..$ : chr [1:3] "straight" "vshaped" "NA"
        - attr(*, "by_levels")=List of 1
-        ..$ vs: chr [1:3] "straight" "vshaped" NA
+        ..$ vs: chr [1:3] "straight" "vshaped" "NA"
 

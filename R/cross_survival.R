@@ -31,7 +31,6 @@ cross_survival=function(data_x, data_y, showNA, total, label, surv_digits, times
   }
 
   rtn = rtn %>%
-    rename("label2"=any_of("label")) %>%
     mutate(.id=names(data_x), label=unname(x_name)) %>%
     select(".id", "label", everything()) %>%
     as_tibble()
@@ -120,6 +119,8 @@ summarize_survival_by = function(surv, by, times, followup, total, digits, showN
     surv = surv[keep]
     by = by[keep]
     by2 = by
+  } else if(is.factor(by)){
+    by2 = if(anyNA(by)) fct_na_value_to_level(by, "NA") else by
   } else {
     by2 = replace_na(as.character(by), "NA")
   }

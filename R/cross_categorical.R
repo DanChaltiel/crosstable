@@ -18,6 +18,9 @@ cross_categorical=function(data_x, data_y, showNA, total, label, percent_digits,
     y_name = names(data_y)
   }
   if(isTRUE(drop_levels)) data_x[[1]] = fct_drop(data_x[[1]])
+  # ct_compact also interprets the unquoted NA row label as missing.
+  reserved = c("NA", if(2 %in% total) "Total")
+  data_x[[1]] = .quote_levels(data_x[[1]], reserved)
 
   if(is.null(data_y)){
     rtn=summarize_categorical_single(data_x[[1]],
@@ -25,7 +28,6 @@ cross_categorical=function(data_x, data_y, showNA, total, label, percent_digits,
                                      total=total, digits=percent_digits,
                                      remove_zero_percent=remove_zero_percent)
   } else if(is.character.or.factor(data_y[[1]])){
-    data_y[[1]] = recode_any(data_y[[1]], ".id2"=".id", "label2"="label")
     rtn=summarize_categorical_by(data_x[[1]], data_y[[1]],
                                  percent_pattern=percent_pattern, showNA=showNA,
                                  total=total, digits=percent_digits,
@@ -54,6 +56,7 @@ cross_categorical=function(data_x, data_y, showNA, total, label, percent_digits,
 #' @noRd
 summarize_categorical_single = function(x, showNA, total, digits, percent_pattern,
                                         remove_zero_percent=NULL, is_total_col=FALSE){
+  show_missing = showNA=="always" || (showNA=="ifany" && (anyNA(x) || anyNA(levels(x))))
   tbd = x %>% 
     fct_na_value_to_level() %>% 
     fct_count() %>%
@@ -81,17 +84,12 @@ summarize_categorical_single = function(x, showNA, total, digits, percent_patter
     ) %>%
     getTableCI(digits=digits) %>%
     mutate(across(starts_with("p_"), ~format_fixed(.x, digits=digits, percent=TRUE))) %>%
+    filter(.env$show_missing | !is.na(x)) %>%
     transmute(
       variable = replace_na(x, "NA"),
       value=ifelse(is.na(x) | .data$n==0 & remove_zero_percent,
                    .data$n, glue(percent_pattern$body))
     )
-
-  any_na = anyNA(x) || anyNA(levels(x)) || "NA" %in% x
-  .showNA = showNA=="always" || (showNA=="ifany" && any_na)
-  if(!.showNA){
-    rtn = filter(rtn, .data$variable!="NA")
-  }
 
   if(2 %in% total){
     .total = tibble(variable="Total",
