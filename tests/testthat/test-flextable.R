@@ -97,6 +97,35 @@ test_that("header header_show_n", {
   })
 })
 
+test_that("Survival and numeric multiby tables have the same column order", {
+  df = expand.grid(a=c("A1", "A2"), b=c("B1", "B2"))
+  df$x = 1:4
+  df$surv = survival::Surv(1:4, c(1, 0, 1, 0))
+
+  num = crosstable(df, x, by=c(a, b))
+  surv = crosstable(df, surv, by=c(a, b), times=2)
+  expect_identical(names(surv), names(num))
+  expect_equal(get_header_df(af(surv)), get_header_df(af(num)))
+})
+
+
+test_that("Multiby headers merge only within the same parent group", {
+  df = data.frame(
+    x = 1:4,
+    child = c("a", "b", "b", "c"),
+    parent = c("A", "A", "B", "B")
+  )
+  ct = crosstable(df, x, by=c(child, parent), drop_levels=TRUE)
+  expected = rbind(c(2, 0, 2, 0), c(1, 1, 1, 1))
+
+  for(ft in list(af(ct), af(ct, header_show_n=TRUE),
+                 af(ct, header_show_n=TRUE, header_show_n_pattern="N={.n}"))){
+    j = match(names(ct)[-(1:3)], ft$col_keys)
+    expect_equal(unname(ft$header$spans$rows[, j, drop=FALSE]), expected)
+  }
+})
+
+
 test_that("Error empty", {
   crosstable(iris, 0) %>%
     as_flextable() %>%

@@ -27,8 +27,8 @@
 #'
 #' @importFrom checkmate assert_class vname
 #' @importFrom cli cli_abort cli_warn
-#' @importFrom dplyr across all_of cur_column everything filter group_by intersect lag lead mutate pull select starts_with sym ungroup
-#' @importFrom flextable align bold border border_inner_h fix_border_issues flextable fontsize hline hline_bottom hline_top merge_h merge_v padding paginate set_header_df set_header_labels set_table_properties vline_left vline_right
+#' @importFrom dplyr across all_of consecutive_id cur_column everything filter group_by intersect lag lead mutate pull select starts_with sym ungroup
+#' @importFrom flextable align bold border border_inner_h fix_border_issues flextable fontsize hline hline_bottom hline_top merge_at merge_h merge_v padding paginate set_header_df set_header_labels set_table_properties vline_left vline_right
 #' @importFrom glue glue
 #' @importFrom officer fp_border
 #' @importFrom purrr map
@@ -237,6 +237,7 @@ as_flextable.crosstable = function(x, keep_id=FALSE,
                            delim=" & ", cols_remove=FALSE, too_few="align_start") %>%
       mutate(across(starts_with(".col_"), ~ifelse(is.na(.x), col_keys, .x))) %>%
       select(col_keys, rev(everything()))
+    header_keys = header_mapping
 
     if(!isFALSE(header_show_n)){
       if(isTRUE(header_show_n)) header_show_n = seq(n_levels)
@@ -268,6 +269,7 @@ as_flextable.crosstable = function(x, keep_id=FALSE,
 
     if(remove_header_keys){
       a = unlist(generic_labels[c("label", "variable")])
+      header_keys[header_keys$col_keys %in% a, -1] = ""
       header_mapping =
         header_mapping %>%
         mutate(across(-col_keys, ~str_remove(.x, "^.*?="))) %>%
@@ -285,9 +287,20 @@ as_flextable.crosstable = function(x, keep_id=FALSE,
       pull(-2) %>% {which(!. %in% generic_labels & .!=lead(.))}
     borders_j = c(border_left_first+1, border_separations+1)
 
+    rtn = set_header_df(rtn, header_mapping, key="col_keys")
+    header_order = match(rtn$header$col_keys, header_mapping$col_keys)
+    header_keys = header_keys[header_order, -1]
+    header_labels = header_mapping[header_order, -1]
+    groups = rep(1, nrow(header_keys))
+    # Merge only consecutive cells sharing the same parent hierarchy.
+    for(i in seq_len(n_levels)){
+      groups = consecutive_id(groups, header_keys[[i]], header_labels[[i]])
+      for(j in split(seq_along(groups), groups)){
+        if(length(j)>1) rtn = merge_at(rtn, i=i, j=j, part="head")
+      }
+    }
+
     rtn = rtn %>%
-      set_header_df(header_mapping, key = "col_keys") %>%
-      merge_h(i=seq.int(n_levels), part = "head") %>%
       border(j=borders_j, border.left=border1, part="all") %>%
       vline_left(border=border1) %>%
       vline_right(border=border1)
