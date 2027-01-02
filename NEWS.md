@@ -5,6 +5,8 @@ Crosstables for descriptive analyses. See documentation at <https://danchaltiel.
 
 #### Bug fixes and improvements
 
+-   Fix numeric summaries failing when groups are empty or contain only missing values. (#173)
+
 -   Quote user-provided categorical levels and correlation column names when they collide with reserved crosstable names. Error if quoting would merge existing levels; renamed levels are also used by statistical callbacks. (#170)
 
 -   Compute survival totals independently of tests and effects. (#166)

@@ -76,7 +76,7 @@ summarize_numeric_single = function(x, funs, funs_arg){
 
     data.frame(variable=variable, value=v) %>%
       mutate(across(where(~is.numeric(.x)||is.date(.x)),
-                    ~format_fixed(.x, !!!funs_arg)))
+                    ~as.character(format_fixed(.x, !!!funs_arg))))
   }) %>% list_rbind()
 }
 
