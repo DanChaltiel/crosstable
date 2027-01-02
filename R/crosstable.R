@@ -442,6 +442,13 @@ crosstable = function(data, cols=everything(), ..., by=NULL,
     class(rtn) = c("crosstable", "tbl_df", "tbl", "data.frame")
   }
 
+  by_table = table(data_y2)
+  if(!multiby && is.character.or.factor(data_y2[[1]])){
+    by_table = table(data_y2, useNA=showNA)
+    names(by_table) = replace_na(names(by_table), "NA")
+    by_levels[[1]] = names(by_table)
+  }
+
   # Attributes and return -----------------------------------------------
   debug$x_class = x_class
   debug$y_class = y_class
@@ -461,15 +468,6 @@ crosstable = function(data, cols=everything(), ..., by=NULL,
   } else {
     attr(rtn, "by") = byname
     attr(rtn, "by_label") = get_label(data_y)
-    if(!multiby && is.character.or.factor(data_y2[[1]])){
-      by_table = table(data_y2, useNA=showNA)
-      dimnames(by_table)[[1]][is.na(dimnames(by_table)[[1]])] = "NA"
-      if(showNA=="always" && !anyNA(by_levels[[1]]) && !"NA" %in% by_levels[[1]]){
-        by_levels[[1]] = c(by_levels[[1]], "NA")
-      }
-    } else {
-      by_table = table(data_y2)
-    }
     attr(rtn, "by_table") = by_table
     attr(rtn, "by_levels") = by_levels
   }
