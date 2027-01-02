@@ -13,12 +13,12 @@ Source:
 [`DESCRIPTION`](https://github.com/DanChaltiel/crosstable/blob/main/DESCRIPTION)
 
 Chaltiel D (2027). *crosstable: Crosstables for Descriptive Analyses*. R
-package version 0.9.0.9035, <https://danchaltiel.github.io/crosstable/>.
+package version 0.9.0.9036, <https://danchaltiel.github.io/crosstable/>.
 
     @Manual{,
       title = {crosstable: Crosstables for Descriptive Analyses},
       author = {Dan Chaltiel},
       year = {2027},
-      note = {R package version 0.9.0.9035},
+      note = {R package version 0.9.0.9036},
       url = {https://danchaltiel.github.io/crosstable/},
     }
